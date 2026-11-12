@@ -1,0 +1,25 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# React
+node_modules/
+frontend/build/
+
+# macOS
+.DS_Store
+
+# Model files
+*.pkl
+*.gpickle
+
+# Large datasets
+data/raw/
+backend/ml_models/data/raw/
