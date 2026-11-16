@@ -62,8 +62,6 @@ npm start
 - Frontend: `http://localhost:3000`
 - Demo: `http://localhost:3000/demo`
 
-**Do not add a `proxy` field to `frontend/package.json` just to route API calls.** The current frontend calls `http://127.0.0.1:8000/api` directly via `frontend/src/api.js`; a previous CRA `proxy` setting caused an `allowedHosts` startup error.
-
 ## API routes used by the demo
 
 | Method | Route | Purpose |
@@ -77,16 +75,6 @@ Recommendation responses include `fallback`, `fallback_reason`, `history_source`
 ## Model and dataset distribution
 
 The local model file `backend/ml_models/models/itemknn.pkl` is approximately **100 MB**. Do **not** commit it blindly: GitHub rejects normal Git blobs larger than 100 MiB, and binary artifacts can make repository history unwieldy even below that limit. The full MovieLens dataset, credentials, `.venv`, and `node_modules` should also stay out of normal Git commits.
-
-**Teammate setup is not complete until the model and processed files are available.** The team must choose one documented distribution path: (a) rebuild from the MovieLens 20M dataset using the project's preparation script, after validating its inputs/dependencies; or (b) publish versioned artifacts through an approved shared location or Git LFS. Do not assume a fresh clone contains trained models.
-
-## Next engineering tasks
-
-- Verify and document exact model-training commands and reproducibility on a clean machine.
-- Verify the graph and hybrid ranking implementations and evaluate them on held-out data.
-- Add evidence-backed recommendation explanations and model comparison.
-- Add optional feedback/reranking, if required by project scope.
-- Improve the 5,000-user selector (search/pagination) and provide reproducible benchmark results.
 
 ## Attribution
 
