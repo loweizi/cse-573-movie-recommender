@@ -23,3 +23,13 @@ frontend/build/
 # Large datasets
 data/raw/
 backend/ml_models/data/raw/
+
+# Generated evaluation data
+backend/ml_models/data/evaluation/
+backend/ml_models/data/temporal_evaluation/
+
+# Evaluation results
+backend/ml_models/evaluation/
+
+# Trained model checkpoints
+backend/ml_models/models/
