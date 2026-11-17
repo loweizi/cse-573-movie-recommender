@@ -13,6 +13,8 @@ from ml_models import config as ml_config
 from ml_models.itemknn import ItemKNN
 from ml_models.hybrid_recommender import HybridRecommender
 from ml_models.graphrag_reranker import GraphRAGReranker
+from ml_models.diversity_reranker import rerank_personalized
+from ml_models.preference_learner import learn_preferences
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +42,8 @@ class RecommendationEngine:
         self.ml_to_tmdb: Dict[int, int] = {}
         self.tmdb_to_ml: Dict[int, int] = {}
         self.tmdb_cache: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+        self.user_ratings = {}
+        self._profile_cache = {}
 
     def _ensure_resources(self):
         if self._ready:
@@ -80,6 +84,20 @@ class RecommendationEngine:
 
             self.ml_to_tmdb = dict(zip(links_df["movieId"], links_df["tmdbId"]))
             self.tmdb_to_ml = {tmdb: ml for ml, tmdb in self.ml_to_tmdb.items()}
+
+            # Rating files may be absent in some processed-data installations.
+            # Never use validation/test ratings to learn profiles.
+            for filename in ("train_ratings.csv", "train.csv", "ratings_train.csv"):
+                ratings_path = ml_config.PROCESSED_DATA_DIR / filename
+                if not ratings_path.exists():
+                    continue
+                ratings_df = pd.read_csv(ratings_path, usecols=["userId", "movieId", "rating"])
+                self.user_ratings = {
+                    int(uid): dict(zip(group["movieId"].astype(int), group["rating"].astype(float)))
+                    for uid, group in ratings_df.groupby("userId")
+                }
+                logger.info("Loaded training ratings from %s", ratings_path)
+                break
 
             logger.info("Loading ItemKNN model")
             self.itemknn_model = ItemKNN.load()
@@ -213,12 +231,22 @@ class RecommendationEngine:
         mode: str = "hybrid",
         ml_user_id: Optional[int] = None,
         watchlist_items: Sequence[Any] = (),
-        movie_context_tmdb: Optional[int] = None
+        movie_context_tmdb: Optional[int] = None,
+        personalized: bool = True,
+        preference_effect: Optional[str] = None
     ) -> Dict[str, Any]:
         self._ensure_resources()
 
         limit = max(1, min(limit, 20))
         requested_mode = (mode or "hybrid").lower()
+        if requested_mode not in ("itemknn", "graph", "hybrid"):
+            raise RecommendationError(f"Unsupported recommendation mode: {requested_mode}")
+        # Legacy personalized flag remains supported for older callers.
+        effect = preference_effect or ("both" if personalized else "baseline")
+        if effect not in ("baseline", "diversity", "runtime", "both"):
+            raise RecommendationError(f"Invalid preference effect: {effect}")
+        # Use the SAME candidate pool for all four conditions.
+        candidate_limit = max(limit, 40)
 
         history, history_source, effective_user_id = self._resolve_user_history(
             ml_user_id,
@@ -244,7 +272,7 @@ class RecommendationEngine:
                     rec_ids, scores = self.itemknn_model.recommend(
                         effective_user_id,
                         history,
-                        n=limit,
+                        n=candidate_limit,
                         exclude_seen=True
                     )
                 else:
@@ -253,12 +281,12 @@ class RecommendationEngine:
             elif requested_mode == "hybrid":
                 if (
                     effective_user_id is not None and
-                    effective_user_id in self.hybrid_model.itemknn.user_to_idx
+                    effective_user_id in self.itemknn_model.user_to_idx
                 ):
                     rec_ids, scores = self.hybrid_model.recommend(
                         effective_user_id,
                         history,
-                        n=limit,
+                        n=candidate_limit,
                         exclude_seen=True
                     )
                 else:
@@ -268,7 +296,7 @@ class RecommendationEngine:
                 rec_ids, scores = self.graph_model.recommend(
                     effective_user_id or -1,
                     history,
-                    n=limit,
+                    n=candidate_limit,
                     exclude_seen=True
                 )
 
@@ -278,9 +306,43 @@ class RecommendationEngine:
             rec_ids, scores = self.graph_model.recommend(
                 effective_user_id or -1,
                 history,
-                n=limit,
+                n=candidate_limit,
                 exclude_seen=True
             )
+
+        learned_profile = None
+        if history:
+            # Use the user's training history only; context movies are not
+            # evidence of a positive rating.
+            training_history = (self.user_history.get("train", {}).get(effective_user_id, [])
+                                if effective_user_id is not None else history)
+            ratings = self.user_ratings.get(effective_user_id, {})
+            # Cap TMDB lookups: history sampling and candidate pool. Cache
+            # details across requests; skip missing runtimes gracefully.
+            runtime_map = {}
+            for movie_id in list(reversed(list(training_history)))[:30] + list(rec_ids[:40]):
+                movie_id = int(movie_id)
+                tmdb_id = self.ml_to_tmdb.get(movie_id)
+                if not tmdb_id or movie_id in runtime_map:
+                    continue
+                try:
+                    data = self._get_tmdb_movie(tmdb_id)
+                    runtime = (data or {}).get("runtime")
+                    if runtime is not None and float(runtime) > 0:
+                        runtime_map[movie_id] = float(runtime)
+                except Exception:
+                    logger.warning("Runtime lookup failed for movie %s", movie_id)
+            learned_profile = learn_preferences(
+                training_history, self.graph_model.movie_features,
+                ratings=ratings, runtimes=runtime_map,
+            )
+            if rec_ids and effect != "baseline":
+                rec_ids, scores = rerank_personalized(
+                    rec_ids, scores, self.graph_model.movie_features,
+                    learned_profile, runtimes=runtime_map, limit=limit,
+                    use_diversity=effect in ("diversity", "both"),
+                    use_runtime=effect in ("runtime", "both"),
+                )
 
         payload = self._build_recommendation_payload(rec_ids, scores, limit)
 
@@ -294,6 +356,9 @@ class RecommendationEngine:
         return {
             "mode": model_used,
             "requested_mode": requested_mode,
+            "personalized": effect != "baseline",
+            "preference_effect": effect,
+            "learned_preferences": learned_profile,
             "history_source": history_source,
             "count": len(payload),
             "fallback": fallback,

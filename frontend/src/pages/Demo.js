@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { moviesAPI } from '../api';
+import EvaluationDashboard from '../components/EvaluationDashboard';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000';
 
@@ -11,9 +12,31 @@ const Demo = () => {
   const [profile, setProfile] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [mode, setMode] = useState('hybrid');
+  const [preferenceEffect, setPreferenceEffect] = useState('both');
+  const [learnedPreferences, setLearnedPreferences] = useState(null);
+  const [actualMode, setActualMode] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [fallback, setFallback] = useState(false);
+  const [evaluation, setEvaluation] = useState(null);
+  const [evaluationError, setEvaluationError] = useState(null);
+  const [evaluationLoading, setEvaluationLoading] = useState(false);
+  const [evaluationModel, setEvaluationModel] = useState('ItemKNN + GraphRAG');
+
+  const loadEvaluation = async () => {
+    setEvaluationLoading(true);
+    setEvaluationError(null);
+    try {
+      const response = await axios.get(`${API_URL}/api/recommendations/evaluation`);
+      setEvaluation(response.data);
+    } catch (err) {
+      setEvaluationError('Could not load offline evaluation results.');
+    } finally {
+      setEvaluationLoading(false);
+    }
+  };
+
+  useEffect(() => { loadEvaluation(); }, []);
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -39,6 +62,7 @@ const Demo = () => {
       setError(null);
       setProfile(null);
       setRecommendations([]);
+      setLearnedPreferences(null);
 
       try {
         const [profileResponse, recommendationResponse] =
@@ -49,13 +73,16 @@ const Demo = () => {
             moviesAPI.getRecommendations({
               mode,
               limit: 10,
-              demoUserId: selectedUser
+              demoUserId: selectedUser,
+              preferenceEffect
             })
           ]);
 
         if (cancelled) return;
 
         setProfile(profileResponse.data);
+        setActualMode(recommendationResponse.data.mode || null);
+        setLearnedPreferences(recommendationResponse.data.learned_preferences || null);
         setRecommendations(
           recommendationResponse.data.recommendations || []
         );
@@ -77,7 +104,7 @@ const Demo = () => {
     return () => {
       cancelled = true;
     };
-  }, [selectedUser, mode]);
+  }, [selectedUser, mode, preferenceEffect]);
 
   return (
     <div className="min-h-screen bg-[#141414] text-white px-6 py-10">
@@ -132,6 +159,26 @@ const Demo = () => {
             </div>
 
           </div>
+          <div className="mt-6">
+            <label htmlFor="preference-effect" className="block text-sm mb-2 text-neutral-300">
+              Preference Reranking (Ablation Test)
+            </label>
+            <select
+              id="preference-effect"
+              value={preferenceEffect}
+              onChange={(e) => setPreferenceEffect(e.target.value)}
+              className="w-full bg-neutral-900 border border-neutral-600 rounded-lg p-3"
+            >
+              <option value="baseline">Baseline — No Preference Reranking</option>
+              <option value="diversity">Diversity Only</option>
+              <option value="runtime">Movie Runtime Only</option>
+              <option value="both">Diversity + Movie Runtime</option>
+            </select>
+            <p className="text-xs text-neutral-400 mt-2">
+              All four settings use the same underlying model and candidate pool.
+              Preferences are learned from movie history; runtime means movie length.
+            </p>
+          </div>
         </div>
 
         {error && (
@@ -145,6 +192,45 @@ const Demo = () => {
             Loading recommendations...
           </p>
         )}
+
+        {learnedPreferences && (
+          <div className="bg-neutral-800 rounded-xl p-6 mb-8">
+            <h2 className="text-xl font-semibold mb-3">Learned Preference Profile</h2>
+            <p className="text-sm text-neutral-400 mb-4">
+              Based on {learnedPreferences.positive_movie_count} historical movies
+              ({learnedPreferences.feedback_source === 'explicit_ratings'
+                ? 'positive training ratings' : 'implicit watch history; ratings unavailable'}).
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {['genre', 'tag', 'decade'].map((attr) => (
+                <div key={attr} className="bg-neutral-900 rounded-lg p-4">
+                  <p className="text-sm text-neutral-400 capitalize">{attr} diversity</p>
+                  <p className="text-2xl font-semibold">
+                    {learnedPreferences.diversity[attr] == null
+                      ? 'N/A' : `${Math.round(learnedPreferences.diversity[attr] * 100)}%`}
+                  </p>
+                </div>
+              ))}
+              <div className="bg-neutral-900 rounded-lg p-4">
+                <p className="text-sm text-neutral-400">Preferred movie runtime</p>
+                <p className="text-2xl font-semibold">
+                  {learnedPreferences.runtime_mean == null
+                    ? 'N/A' : `${Math.round(learnedPreferences.runtime_mean)} min`}
+                </p>
+                <p className="text-xs text-neutral-400 mt-1">
+                  {learnedPreferences.runtime_sample_size} movies with runtime data
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <EvaluationDashboard
+          evaluation={evaluation}
+          loading={evaluationLoading}
+          error={evaluationError}
+          onRefresh={loadEvaluation}
+        />
 
         {profile && (
           <div className="mb-10">
@@ -187,6 +273,7 @@ const Demo = () => {
             Personalized Recommendations
           </h2>
 
+          {actualMode && <p className="text-neutral-400 text-sm mb-4">Model used: {actualMode}</p>}
           {fallback && (
             <p className="text-yellow-400 mb-4">
               No training history available. Showing fallback movies.

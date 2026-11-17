@@ -282,7 +282,86 @@ A 10-user smoke test may produce zero hits for every model; it primarily checks 
 
 The older per-user split and evaluation scripts have been retained under `backend/experiments/legacy/` for reference. Do not compare their metrics directly with the global-temporal evaluation without clearly explaining the protocol differences.
 
-## 12. What belongs in Git
+## 12. Personalized Preference Profiles and ablation dashboard
+
+The demo now supports **automatically learned preferences** from positive MovieLens ratings: attribute-specific diversity (genre, tag, decade) and preferred movie runtime (rating-weighted mean and standard deviation). The user does **not** manually set preference weights. The demo exposes four comparison settings: **Baseline**, **Diversity**, **Runtime**, and **Both**, independently of the underlying recommender model.
+
+### Check the personalization API
+
+With Flask running, from `backend/`:
+
+```bash
+curl -s 'http://127.0.0.1:8000/api/recommendations?mode=hybrid&limit=10&demo_user_id=227&personalized=true&preference_effect=both' | python -m json.tool
+```
+
+A working personalized response should contain `fallback: false`, `history_source: "movielens"`, `learned_preferences`, and recommendations. The learned profile is under **`learned_preferences`** (not `preference_profile`). The profile may include `feedback_source`, `positive_movie_count`, `diversity`, `runtime_mean`, `runtime_sigma`, and `runtime_sample_size`. Test all four values of `preference_effect`: `baseline`, `diversity`, `runtime`, `both`. Different rankings are expected for at least some users, but identical recommendations for a particular user are not automatically an error.
+
+Run the personalization unit tests:
+
+```bash
+python -m unittest discover -s experiments -p test_preference_ablation.py -v
+```
+
+### Offline runtime metadata
+
+The ablation evaluator requires a local CSV for movie-runtime compatibility:
+
+```text
+backend/ml_models/data/processed/movie_runtimes.csv
+```
+
+Its required columns are **`movieId,runtime`**, where `movieId` is the MovieLens ID and `runtime` is the movie duration in minutes. This file is **not** the MovieLens `links.csv` mapping and is not automatically produced by the original temporal evaluation. Obtain a compatible CSV from the team, or build it from `links.csv` and TMDB movie details. If the team has added `backend/experiments/build_movie_runtimes.py`, run it with the backend `.env` configured:
+
+```bash
+python experiments/build_movie_runtimes.py
+```
+
+Check that the file was created before evaluating:
+
+```bash
+ls -lh ml_models/data/processed/movie_runtimes.csv
+```
+
+TMDB requests may be rate-limited. Do not commit API keys; if runtime metadata is missing, the evaluator can still check relevance/diversity, but **Runtime Only and Both cannot be meaningfully evaluated for runtime compatibility**.
+
+### Run the four-mode temporal ablation
+
+This is **separate** from `evaluate_recommenders_temporal.py` in Section 11. From `backend/`:
+
+```bash
+# Quick smoke test (one model)
+python experiments/evaluate_preference_ablation.py \
+  --users 20 \
+  --models "ItemKNN + GraphRAG" \
+  --runtimes ml_models/data/processed/movie_runtimes.csv
+
+# Full previously tested cohort, all five models
+python experiments/evaluate_preference_ablation.py \
+  --users 2912 \
+  --runtimes ml_models/data/processed/movie_runtimes.csv
+```
+
+The evaluator writes:
+
+```text
+backend/ml_models/evaluation/temporal_results/
+    preference_ablation_summary.csv
+    preference_ablation_details.csv
+```
+
+The summary includes the model, preference effect, Precision@10, Recall@10, NDCG@10, genre/tag/decade intra-list diversity, runtime compatibility, runtime metadata coverage, retrieval/reranking/total latency, and evaluated user count. **Evaluation output may be overwritten by subsequent runs.** Share or archive the completed 2,912-user summary if teammates need to show the same results without rerunning the experiment.
+
+The full evaluation previously completed with **2,912 users and all five models**. Runtime coverage was approximately 99%, varying by model and mode. Diversity and runtime compatibility generally improved, but relevance changes were mixed. These are **offline observations**, not evidence of statistical significance or user satisfaction. Do not describe the small NDCG differences as proven improvements.
+
+### Display results in React
+
+Run Flask (`python app.py`) and React (`npm start`), then open `http://localhost:3000/demo`. The Demo page should retain its MovieLens user selection, learned profile, and live recommendations and include an **Offline Ablation Evaluation** dashboard with graphs and explanations. The dashboard reads saved evaluation results through the backend; it does **not** rerun the evaluator when the page loads. If results are missing, first confirm the summary CSV exists, restart Flask after any route changes, and inspect the browser Network tab for the evaluation endpoint response. If the frontend dashboard component is not present in a fresh clone, ensure the updated `Demo.js` and `EvaluationDashboard.js` were committed and imported correctly.
+
+### What teammates need in a fresh clone
+
+In addition to the application artifacts in Section 5 and temporal artifacts in Sections 9–10, the personalized demo/evaluation needs the personalization source code, the evaluation script and tests, and either a shared runtime CSV or a way to regenerate it. To display the **existing full evaluation graphs**, teammates also need `preference_ablation_summary.csv` and the registered evaluation API endpoint. A runtime CSV is needed to **rerun** runtime ablations, but not merely to **view** already saved results.
+
+## 13. What belongs in Git
 
 **Commit:** application and evaluation source code, dependency manifests, documentation, and small reviewed configuration files.
 
@@ -290,7 +369,7 @@ The older per-user split and evaluation scripts have been retained under `backen
 
 Ignoring a file in Git does not delete the local copy. If a teammate needs to reproduce the experiments from a fresh clone, they must download the raw dataset, regenerate the temporal data/graph, and train the models, or obtain compatible artifacts separately.
 
-## 13. Windows/Linux notes and troubleshooting
+## 14. Windows/Linux notes and troubleshooting
 
 Use your platform's PostgreSQL installer/service and virtual environment activation commands. If dependencies fail on your Python version, report the version and error to the team rather than silently upgrading model libraries: serialized models can be version-sensitive.
 
