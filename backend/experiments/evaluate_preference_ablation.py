@@ -77,14 +77,16 @@ def candidates_for(model, user_id, history, seen, catalog, itemknn, sasrec, grap
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--users', type=int, default=100)
-    parser.add_argument('--k', type=int, default=10)
+    parser.add_argument('--k', type=int, default=10, help='Single cutoff (legacy behavior)')
+    parser.add_argument('--ks', nargs='+', type=int, help='Evaluate several cutoffs in one run, e.g. --ks 5 10 20')
     parser.add_argument('--pool', type=int, default=40)
     parser.add_argument('--alpha', type=float, default=0.7)
     parser.add_argument('--runtimes', type=Path, help='CSV with movieId and runtime in minutes')
     parser.add_argument('--models', nargs='+', choices=MODELS, default=list(MODELS))
     args = parser.parse_args()
-    if args.users < 1 or args.k < 1 or args.pool < args.k or not 0 <= args.alpha <= 1:
-        parser.error('Require users >= 1, k >= 1, pool >= k, 0 <= alpha <= 1')
+    ks = sorted(set(args.ks if args.ks is not None else [args.k]))
+    if args.users < 1 or not ks or min(ks) < 1 or args.pool < max(ks) or not 0 <= args.alpha <= 1:
+        parser.error('Require users >= 1, each k >= 1, pool >= max(k), 0 <= alpha <= 1')
 
     data = BASE / 'ml_models/data/temporal_evaluation'
     models = BASE / 'ml_models/models/temporal_evaluation'
@@ -143,39 +145,53 @@ def main():
                         if int(mid) not in seen and int(mid) in catalog]
             ids = [mid for mid, _ in filtered]
             scores = [score for _, score in filtered]
-            if len(ids) < args.k or len(ids) != len(set(ids)):
+            if len(ids) < max(ks) or len(ids) != len(set(ids)):
                 raise ValueError(f'Insufficient or duplicate candidates for {uid} {model}')
             for effect in EFFECTS:
+                # Rerank once to the largest cutoff; each smaller K is its prefix.
+                # This makes K=5,10,20 directly comparable within a single ranking.
                 started = time.perf_counter()
                 if effect == 'baseline':
-                    selected = ids[:args.k]
+                    selected = ids[:max(ks)]
                 else:
                     selected, _ = rerank_personalized(
                         ids, scores, graph.movie_features, profile,
-                        runtimes=runtime_map, limit=args.k,
+                        runtimes=runtime_map, limit=max(ks),
                         use_diversity=effect in ('diversity', 'both'),
                         use_runtime=effect in ('runtime', 'both'))
                 rerank_ms = (time.perf_counter() - started) * 1000
-                result = score_list(selected, targets[uid], profile, graph.movie_features, runtime_map, args.k)
-                rows.append(dict(user_id=uid, model=model, effect=effect,
-                                 **result, retrieval_ms=retrieval_ms, rerank_ms=rerank_ms,
-                                 total_ms=retrieval_ms + rerank_ms,
-                                 positive_movie_count=profile['positive_movie_count'],
-                                 feedback_source=profile['feedback_source'],
-                                 recommendations='|'.join(map(str, selected))))
+                for k in ks:
+                    topk = selected[:k]
+                    result = score_list(topk, targets[uid], profile, graph.movie_features, runtime_map, k)
+                    rows.append(dict(user_id=uid, model=model, effect=effect, k=k,
+                                     **result, retrieval_ms=retrieval_ms, rerank_ms=rerank_ms,
+                                     total_ms=retrieval_ms + rerank_ms,
+                                     positive_movie_count=profile['positive_movie_count'],
+                                     feedback_source=profile['feedback_source'],
+                                     recommendations='|'.join(map(str, topk))))
         if ix % 10 == 0 or ix == len(users):
             print(f'Processed {ix}/{len(users)} users', flush=True)
     df = pd.DataFrame(rows)
     metric_cols = ['precision', 'recall', 'ndcg', 'genre_ild', 'tag_ild', 'decade_ild',
                    'runtime_compatibility', 'runtime_coverage', 'retrieval_ms', 'rerank_ms', 'total_ms']
-    summary = df.groupby(['model', 'effect'], as_index=False)[metric_cols].mean()
-    summary['users'] = df.groupby(['model', 'effect']).size().values
+    multi_k = len(ks) > 1 or args.ks is not None
+    group_cols = ['model', 'effect', 'k'] if multi_k else ['model', 'effect']
+    summary = df.groupby(group_cols, as_index=False)[metric_cols].mean()
+    summary['users'] = df.groupby(group_cols).size().values
     summary['runtime_metadata_available'] = bool(runtime_map)
     out.mkdir(parents=True, exist_ok=True)
-    df.to_csv(out / 'preference_ablation_details.csv', index=False)
-    summary.to_csv(out / 'preference_ablation_summary.csv', index=False)
+    if multi_k:
+        details_file = out / 'preference_ablation_details_multi_k.csv'
+        summary_file = out / 'preference_ablation_summary_multi_k.csv'
+    else:
+        # Backward compatible filenames for the existing React dashboard.
+        details_file = out / 'preference_ablation_details.csv'
+        summary_file = out / 'preference_ablation_summary.csv'
+        df = df.drop(columns=['k'])
+    df.to_csv(details_file, index=False)
+    summary.to_csv(summary_file, index=False)
     print(summary.to_string(index=False))
-    print('Saved to:', out)
+    print('Saved to:', summary_file, 'and', details_file)
 
 
 if __name__ == '__main__':

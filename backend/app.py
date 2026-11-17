@@ -4,6 +4,8 @@ from flask_jwt_extended import JWTManager
 from dotenv import load_dotenv
 import os
 import re
+import csv
+from pathlib import Path
 
 from config import Config
 from models import db
@@ -45,6 +47,42 @@ app.register_blueprint(movies_bp)
 app.register_blueprint(recommendations_bp)
 app.register_blueprint(demo_bp)
 app.register_blueprint(movielens_demo_bp, url_prefix="/api/movielens")
+
+
+@app.route('/api/recommendations/evaluation/multi-k', methods=['GET'])
+def preference_evaluation_multi_k():
+    """Return saved multi-K aggregate metrics without running evaluation models."""
+    summary = (Path(__file__).resolve().parent / 'ml_models' / 'evaluation'
+               / 'temporal_results' / 'preference_ablation_summary_multi_k.csv')
+    if not summary.is_file():
+        return jsonify({
+            "available": False,
+            "results": [],
+            "message": "Multi-K results not found. Run the multi-K evaluator first."
+        })
+
+    try:
+        with summary.open(newline='', encoding='utf-8-sig') as handle:
+            reader = csv.DictReader(handle)
+            rows = []
+            for raw in reader:
+                row = {}
+                for key, value in raw.items():
+                    if value is None or value.strip() == '':
+                        row[key] = None
+                    elif key in ('model', 'effect'):
+                        row[key] = value
+                    elif key == 'runtime_metadata_available':
+                        row[key] = value.strip().lower() in ('true', '1', 'yes')
+                    elif key in ('k', 'users'):
+                        row[key] = int(value)
+                    else:
+                        row[key] = float(value)
+                rows.append(row)
+        return jsonify({"available": bool(rows), "results": rows, "source": "multi_k"})
+    except (OSError, ValueError, csv.Error) as exc:
+        app.logger.exception("Unable to read multi-K evaluation CSV")
+        return jsonify({"available": False, "results": [], "message": str(exc)}), 500
 
 
 @app.route('/')

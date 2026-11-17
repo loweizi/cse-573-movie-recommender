@@ -7,8 +7,8 @@ const EFFECTS = [
   { key: 'both', label: 'Both', color: '#34d399' },
 ];
 const METRICS = [
-  { key: 'ndcg', label: 'NDCG@10', desc: 'Ranking relevance: rewards placing held-out relevant movies higher. Higher is better.' },
-  { key: 'recall', label: 'Recall@10', desc: 'Share of held-out relevant movies retrieved in the top 10. Higher is better.' },
+  { key: 'ndcg', label: 'NDCG', desc: 'Ranking relevance: rewards placing held-out relevant movies higher. Higher is better.' },
+  { key: 'recall', label: 'Recall', desc: 'Share of held-out relevant movies retrieved in the top 10. Higher is better.' },
   { key: 'genre_ild', label: 'Genre ILD', desc: 'Average dissimilarity between recommended movies by genre. Higher means more variety.' },
   { key: 'tag_ild', label: 'Tag ILD', desc: 'Average dissimilarity by knowledge-graph tags. Higher means more variety.' },
   { key: 'decade_ild', label: 'Decade ILD', desc: 'Average dissimilarity by release decade. Higher means more variety.' },
@@ -61,13 +61,25 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
   const models = useMemo(() => [...new Set(results.map(r => r.model))], [results]);
   const [requestedModel, setRequestedModel] = useState('ItemKNN + GraphRAG');
   const [metricKey, setMetricKey] = useState('runtime_compatibility');
+  const [requestedK, setRequestedK] = useState(10);
   const model = models.includes(requestedModel) ? requestedModel : (models[0] || '');
-  const rows = EFFECTS.map(e => results.find(r => r.model === model && r.effect === e.key)).filter(Boolean);
+  const availableKs = useMemo(
+    () => [...new Set(results.filter(r => r.model === model).map(r => Number(r.k ?? 10)))].sort((a, b) => a - b),
+    [results, model]
+  );
+  const k = availableKs.includes(requestedK)
+    ? requestedK
+    : (availableKs.includes(10) ? 10 : availableKs[0] ?? 10);
+  const rows = EFFECTS.map(e => results.find(
+    r => r.model === model && Number(r.k ?? 10) === k && r.effect === e.key
+  )).filter(Boolean);
   const base = rows.find(r => r.effect === 'baseline');
   const both = rows.find(r => r.effect === 'both');
   const diversity = rows.find(r => r.effect === 'diversity');
   const runtime = rows.find(r => r.effect === 'runtime');
-  const metric = METRICS.find(m => m.key === metricKey) || METRICS[0];
+  const selectedMetric = METRICS.find(m => m.key === metricKey) || METRICS[0];
+  const metric = { ...selectedMetric, label: ['ndcg', 'recall'].includes(metricKey) ? `${selectedMetric.label}@${k}` : selectedMetric.label,
+    desc: selectedMetric.desc.replace(/top 10/g, `top ${k}`) };
   const count = base?.users ?? rows[0]?.users;
   const runtimeGain = pct(base?.runtime_compatibility, both?.runtime_compatibility);
   const genreGain = pct(base?.genre_ild, both?.genre_ild);
@@ -91,12 +103,18 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
             {models.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
+        <label className="text-sm text-neutral-300">Recommendation cutoff
+          <select aria-label="Recommendation cutoff K" className="block w-full mt-2 bg-neutral-900 border border-neutral-600 rounded-lg p-3 text-white" value={k} onChange={e => setRequestedK(Number(e.target.value))}>
+            {availableKs.map(value => <option key={value} value={value}>K = {value}</option>)}
+          </select>
+        </label>
         <div className="bg-neutral-900 border border-neutral-700 rounded-lg px-4 py-3 text-sm"><span className="text-neutral-400">Evaluated users</span><strong className="ml-3">{count?.toLocaleString() || 'N/A'}</strong></div>
       </div>
+      <p className="text-xs text-neutral-400 mb-4">Showing results at K={k} for {model}. Available K values depend on which models have been evaluated.</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
         <DeltaCard label="Genre variety" baseline={base?.genre_ild} current={both?.genre_ild} note="Both vs. baseline · Genre ILD" />
         <DeltaCard label="Movie-length matching" baseline={base?.runtime_compatibility} current={both?.runtime_compatibility} note="Both vs. baseline · Runtime fit" />
-        <DeltaCard label="Ranking relevance" baseline={base?.ndcg} current={both?.ndcg} note="Both vs. baseline · NDCG@10" />
+        <DeltaCard label="Ranking relevance" baseline={base?.ndcg} current={both?.ndcg} note={`Both vs. baseline · NDCG@${k}`} />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
         <div className="bg-neutral-900 rounded-xl p-5 border border-neutral-700">
@@ -113,13 +131,13 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
           <h3 className="font-semibold text-lg">How to interpret these results</h3>
           <div><p className="text-sky-300 font-medium">Diversity only</p><p className="text-sm text-neutral-300 mt-1">Genre ILD changes from {fmt(base?.genre_ild)} to {fmt(diversity?.genre_ild)}. This measures variety among recommended movies, not whether every user wants more variety.</p></div>
           <div><p className="text-amber-300 font-medium">Runtime only</p><p className="text-sm text-neutral-300 mt-1">Runtime compatibility changes from {fmt(base?.runtime_compatibility)} to {fmt(runtime?.runtime_compatibility)}. This measures alignment with learned preferred movie length, not inference speed.</p></div>
-          <div><p className="text-emerald-300 font-medium">Both enabled</p><p className="text-sm text-neutral-300 mt-1">Genre ILD {change(genreGain)}, runtime fit {change(runtimeGain)}, and NDCG@10 {change(ndcgGain)} relative to baseline for this model.</p></div>
-          <p className="text-xs text-neutral-400 border-t border-neutral-700 pt-3">About these results: Evaluated on 2,912 MovieLens users using a temporal train/test split, with approximately 99% movie-runtime coverage. Personalization improved recommendation diversity and runtime compatibility, while recommendation accuracy showed mixed results. These findings reflect offline evaluation rather than direct user feedback.</p>
+          <div><p className="text-emerald-300 font-medium">Both enabled</p><p className="text-sm text-neutral-300 mt-1">Genre ILD {change(genreGain)}, runtime fit {change(runtimeGain)}, and NDCG@{k} {change(ndcgGain)} relative to baseline for this model.</p></div>
+          <p className="text-xs text-neutral-400 border-t border-neutral-700 pt-3">About these results: Evaluated on 2,912 MovieLens users using a temporal train/test split, with approximately 99% movie-runtime coverage in the reported runs. Personalization improved recommendation diversity and runtime compatibility, while recommendation accuracy showed mixed results. These findings reflect offline evaluation rather than direct user feedback.</p>
         </div>
       </div>
       <div className="overflow-x-auto rounded-lg border border-neutral-700">
         <table className="w-full text-sm text-left whitespace-nowrap">
-          <thead className="bg-neutral-900 text-neutral-300"><tr>{['Effect','Precision@10','Recall@10','NDCG@10','Genre ILD','Tag ILD','Decade ILD','Runtime fit','Coverage','Total ms'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}</tr></thead>
+          <thead className="bg-neutral-900 text-neutral-300"><tr>{['Effect',`Precision@${k}`,`Recall@${k}`,`NDCG@${k}`,'Genre ILD','Tag ILD','Decade ILD','Runtime fit','Coverage','Total ms'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}</tr></thead>
           <tbody>{EFFECTS.map(effect => {
             const r = rows.find(x => x.effect === effect.key);
             return <tr key={effect.key} className={`border-t border-neutral-700 ${effect.key === 'both' ? 'bg-emerald-900/20' : ''}`}>

@@ -27,8 +27,31 @@ const Demo = () => {
     setEvaluationLoading(true);
     setEvaluationError(null);
     try {
-      const response = await axios.get(`${API_URL}/api/recommendations/evaluation`);
-      setEvaluation(response.data);
+      const [legacy, multiK] = await Promise.allSettled([
+        axios.get(`${API_URL}/api/recommendations/evaluation`),
+        axios.get(`${API_URL}/api/recommendations/evaluation/multi-k`)
+      ]);
+      const legacyData = legacy.status === 'fulfilled' ? legacy.value.data : null;
+      const multiData = multiK.status === 'fulfilled' ? multiK.value.data : null;
+      const legacyRows = Array.isArray(legacyData?.results)
+        ? legacyData.results.map(row => ({ ...row, k: 10 }))
+        : [];
+      const multiRows = multiData?.available && Array.isArray(multiData.results)
+        ? multiData.results : [];
+      // Multi-K values take precedence for matching model/effect/K; legacy
+      // K=10 data remains available for models absent from the multi-K run.
+      const byKey = new Map();
+      legacyRows.forEach(row => byKey.set(`${row.model}|${row.effect}|${row.k}`, row));
+      multiRows.forEach(row => byKey.set(`${row.model}|${row.effect}|${row.k}`, row));
+      const results = [...byKey.values()];
+      setEvaluation({
+        available: results.length > 0,
+        results,
+        message: multiData?.message || legacyData?.message
+      });
+      if (legacy.status === 'rejected' && multiK.status === 'rejected') {
+        throw new Error('Both evaluation endpoints failed');
+      }
     } catch (err) {
       setEvaluationError('Could not load offline evaluation results.');
     } finally {
