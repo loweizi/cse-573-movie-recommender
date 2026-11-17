@@ -85,6 +85,36 @@ def preference_evaluation_multi_k():
         return jsonify({"available": False, "results": [], "message": str(exc)}), 500
 
 
+@app.route('/api/recommendations/evaluation/significance', methods=['GET'])
+def preference_evaluation_significance():
+    """Serve saved paired significance results; never recompute tests in a request."""
+    path = (Path(__file__).resolve().parent / 'ml_models' / 'evaluation'
+            / 'temporal_results' / 'preference_ablation_significance_multi_k.csv')
+    if not path.is_file():
+        return jsonify({'available': False, 'results': [],
+                        'message': 'Significance results not found. Run test_preference_significance.py first.'})
+    try:
+        with path.open(newline='', encoding='utf-8-sig') as handle:
+            rows = []
+            for raw in csv.DictReader(handle):
+                row = {}
+                for key, value in raw.items():
+                    if value is None or not value.strip():
+                        row[key] = None
+                    elif key in ('model', 'effect', 'metric'):
+                        row[key] = value
+                    elif key == 'significant_holm_0_05':
+                        row[key] = value.strip().lower() in ('true', '1', 'yes')
+                    elif key in ('k', 'paired_users'):
+                        row[key] = int(value)
+                    else:
+                        row[key] = float(value)
+                rows.append(row)
+        return jsonify({'available': bool(rows), 'results': rows})
+    except (OSError, ValueError, TypeError) as exc:
+        return jsonify({'available': False, 'results': [], 'message': str(exc)}), 500
+
+
 @app.route('/')
 def home():
     return jsonify({

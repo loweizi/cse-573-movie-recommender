@@ -326,28 +326,64 @@ TMDB requests may be rate-limited. Do not commit API keys; if runtime metadata i
 
 ### Run the four-mode temporal ablation
 
-This is **separate** from `evaluate_recommenders_temporal.py` in Section 11. From `backend/`:
+This evaluation is **separate** from `evaluate_recommenders_temporal.py` in Section 11.
+
+The evaluator compares four preference reranking configurations:
+
+- **Baseline:** No preference reranking
+- **Diversity:** Personalized attribute-specific diversity reranking
+- **Runtime:** Personalized movie-runtime reranking
+- **Both:** Combined diversity and runtime reranking
+
+The evaluation supports **K = 5, 10, and 20**, measuring Precision@K, Recall@K, NDCG@K, genre/tag/decade diversity (ILD), runtime compatibility, and recommendation latency.
+
+From `backend/`:
 
 ```bash
-# Quick smoke test (one model)
+# Quick smoke test (one model, 20 users)
 python experiments/evaluate_preference_ablation.py \
   --users 20 \
   --models "ItemKNN + GraphRAG" \
+  --ks 5 10 20 \
   --runtimes ml_models/data/processed/movie_runtimes.csv
 
-# Full previously tested cohort, all five models
+# Full evaluation (all five models, 2,912 users)
 python experiments/evaluate_preference_ablation.py \
   --users 2912 \
+  --ks 5 10 20 \
   --runtimes ml_models/data/processed/movie_runtimes.csv
 ```
 
-The evaluator writes:
+**Alternative: Evaluate only ItemKNN + GraphRAG**
+
+To reproduce the full multi-K evaluation used for the primary hybrid model:
+
+```bash
+python experiments/evaluate_preference_ablation.py \
+  --users 2912 \
+  --models "ItemKNN + GraphRAG" \
+  --ks 5 10 20 \
+  --runtimes ml_models/data/processed/movie_runtimes.csv
+```
+
+**Output files**
+
+Results are saved to:
 
 ```text
 backend/ml_models/evaluation/temporal_results/
-    preference_ablation_summary.csv
-    preference_ablation_details.csv
+├── preference_ablation_summary_multi_k.csv
+└── preference_ablation_details_multi_k.csv
 ```
+
+- `preference_ablation_summary_multi_k.csv`: Aggregated evaluation metrics grouped by recommendation model, reranking effect, and K.
+- `preference_ablation_details_multi_k.csv`: Per-user evaluation metrics for each model, reranking effect, and K.
+
+The multi-K summary file is also used by the evaluation dashboard to display results for different recommendation cutoffs.
+
+**Note:** The previously generated K=10 results cover all five models. The completed full multi-K evaluation currently covers ItemKNN + GraphRAG only. To generate K=5, 10, and 20 results for all five models, run the full evaluation command above without `--models`.
+
+For the original K=10-only evaluation, use `--k 10` instead of `--ks 5 10 20`. This preserves the original output format and filenames.
 
 The summary includes the model, preference effect, Precision@10, Recall@10, NDCG@10, genre/tag/decade intra-list diversity, runtime compatibility, runtime metadata coverage, retrieval/reranking/total latency, and evaluated user count. **Evaluation output may be overwritten by subsequent runs.** Share or archive the completed 2,912-user summary if teammates need to show the same results without rerunning the experiment.
 

@@ -27,9 +27,10 @@ const Demo = () => {
     setEvaluationLoading(true);
     setEvaluationError(null);
     try {
-      const [legacy, multiK] = await Promise.allSettled([
+      const [legacy, multiK, significance] = await Promise.allSettled([
         axios.get(`${API_URL}/api/recommendations/evaluation`),
-        axios.get(`${API_URL}/api/recommendations/evaluation/multi-k`)
+        axios.get(`${API_URL}/api/recommendations/evaluation/multi-k`),
+        axios.get(`${API_URL}/api/recommendations/evaluation/significance`)
       ]);
       const legacyData = legacy.status === 'fulfilled' ? legacy.value.data : null;
       const multiData = multiK.status === 'fulfilled' ? multiK.value.data : null;
@@ -47,6 +48,7 @@ const Demo = () => {
       setEvaluation({
         available: results.length > 0,
         results,
+        significance: significance.status === 'fulfilled' ? significance.value.data : null,
         message: multiData?.message || legacyData?.message
       });
       if (legacy.status === 'rejected' && multiK.status === 'rejected') {
@@ -248,13 +250,6 @@ const Demo = () => {
           </div>
         )}
 
-        <EvaluationDashboard
-          evaluation={evaluation}
-          loading={evaluationLoading}
-          error={evaluationError}
-          onRefresh={loadEvaluation}
-        />
-
         {profile && (
           <div className="mb-10">
             <h2 className="text-2xl font-bold mb-4">
@@ -334,6 +329,13 @@ const Demo = () => {
             ))}
           </div>
         </div>
+
+        <EvaluationDashboard
+          evaluation={evaluation}
+          loading={evaluationLoading}
+          error={evaluationError}
+          onRefresh={loadEvaluation}
+        />
 
       </div>
     </div>

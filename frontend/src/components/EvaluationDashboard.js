@@ -7,6 +7,7 @@ const EFFECTS = [
   { key: 'both', label: 'Both', color: '#34d399' },
 ];
 const METRICS = [
+  { key: 'precision', label: 'Precision', desc: 'Fraction of the top-K recommendations that match the held-out target. Higher is better.' },
   { key: 'ndcg', label: 'NDCG', desc: 'Ranking relevance: rewards placing held-out relevant movies higher. Higher is better.' },
   { key: 'recall', label: 'Recall', desc: 'Share of held-out relevant movies retrieved in the top 10. Higher is better.' },
   { key: 'genre_ild', label: 'Genre ILD', desc: 'Average dissimilarity between recommended movies by genre. Higher means more variety.' },
@@ -58,6 +59,7 @@ function DeltaCard({ label, baseline, current, note, reverse = false }) {
 
 export default function EvaluationDashboard({ evaluation, loading, error, onRefresh }) {
   const results = Array.isArray(evaluation?.results) ? evaluation.results : [];
+  const significance = Array.isArray(evaluation?.significance?.results) ? evaluation.significance.results : [];
   const models = useMemo(() => [...new Set(results.map(r => r.model))], [results]);
   const [requestedModel, setRequestedModel] = useState('ItemKNN + GraphRAG');
   const [metricKey, setMetricKey] = useState('runtime_compatibility');
@@ -78,14 +80,18 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
   const diversity = rows.find(r => r.effect === 'diversity');
   const runtime = rows.find(r => r.effect === 'runtime');
   const selectedMetric = METRICS.find(m => m.key === metricKey) || METRICS[0];
-  const metric = { ...selectedMetric, label: ['ndcg', 'recall'].includes(metricKey) ? `${selectedMetric.label}@${k}` : selectedMetric.label,
+  const metric = { ...selectedMetric, label: ['precision', 'ndcg', 'recall'].includes(metricKey) ? `${selectedMetric.label}@${k}` : selectedMetric.label,
     desc: selectedMetric.desc.replace(/top 10/g, `top ${k}`) };
   const count = base?.users ?? rows[0]?.users;
   const runtimeGain = pct(base?.runtime_compatibility, both?.runtime_compatibility);
   const genreGain = pct(base?.genre_ild, both?.genre_ild);
   const ndcgGain = pct(base?.ndcg, both?.ndcg);
+  const sigRows = significance.filter(r => r.model === model && Number(r.k) === k);
+  const sigFor = (effect, metricName) => sigRows.find(r => r.effect === effect && r.metric === metricName);
+  const sigMetrics = METRICS.filter(m => !['total_ms'].includes(m.key));
+  const pFormat = x => finite(x) ? Number(x).toFixed(4) : 'N/A';
 
-  return <section className="bg-neutral-800 rounded-xl p-5 md:p-7 mb-8" aria-label="Offline ablation evaluation">
+  return <section className="bg-neutral-800 rounded-xl p-5 md:p-7 mt-8 mb-8" aria-label="Offline ablation evaluation">
     <div className="flex flex-wrap justify-between items-start gap-4 mb-6">
       <div>
         <p className="text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-2">Offline temporal evaluation</p>
@@ -134,6 +140,30 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
           <div><p className="text-emerald-300 font-medium">Both enabled</p><p className="text-sm text-neutral-300 mt-1">Genre ILD {change(genreGain)}, runtime fit {change(runtimeGain)}, and NDCG@{k} {change(ndcgGain)} relative to baseline for this model.</p></div>
           <p className="text-xs text-neutral-400 border-t border-neutral-700 pt-3">About these results: Evaluated on 2,912 MovieLens users using a temporal train/test split, with approximately 99% movie-runtime coverage in the reported runs. Personalization improved recommendation diversity and runtime compatibility, while recommendation accuracy showed mixed results. These findings reflect offline evaluation rather than direct user feedback.</p>
         </div>
+      </div>
+      <div className="bg-neutral-900 rounded-xl p-5 border border-neutral-700 mb-6">
+        <h3 className="font-semibold text-lg mb-2">Statistical significance vs. baseline</h3>
+        <p className="text-sm text-neutral-400 mb-4">Paired user-level tests for {model} at K={k}. Differences are effect minus baseline. Holm-adjusted p-values control multiple testing within each model and K; 95% paired-bootstrap confidence intervals are unadjusted.</p>
+        {sigRows.length ? <div className="overflow-x-auto">
+          <table className="w-full text-sm text-left whitespace-nowrap">
+            <thead className="text-neutral-300 border-b border-neutral-700"><tr>
+              {['Metric', 'Comparison', 'Paired users', 'Mean difference', '95% CI', 'Adjusted p', 'Result'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}
+            </tr></thead>
+            <tbody>{sigMetrics.flatMap(m => EFFECTS.filter(e => e.key !== 'baseline').map(e => {
+              const r = sigFor(e.key, m.key);
+              return <tr key={`${m.key}-${e.key}`} className="border-t border-neutral-800">
+                <td className="px-3 py-2">{['precision','recall','ndcg'].includes(m.key) ? `${m.label}@${k}` : m.label}</td>
+                <td className="px-3 py-2">{e.label}</td>
+                <td className="px-3 py-2 font-mono">{r?.paired_users ?? 'N/A'}</td>
+                <td className="px-3 py-2 font-mono">{fmt(r?.mean_difference, 6)}</td>
+                <td className="px-3 py-2 font-mono">{r ? `[${fmt(r.ci95_low, 6)}, ${fmt(r.ci95_high, 6)}]` : 'N/A'}</td>
+                <td className="px-3 py-2 font-mono">{pFormat(r?.holm_p_value)}</td>
+                <td className={`px-3 py-2 ${r?.significant_holm_0_05 ? 'text-emerald-300' : 'text-neutral-400'}`}>{!r ? 'Not tested' : r.significant_holm_0_05 ? 'Significant' : 'Not significant'}</td>
+              </tr>;
+            }))}</tbody>
+          </table>
+        </div> : <p className="text-neutral-400 text-sm">No significance results for this model and K. Run the paired significance script for this model, then refresh. Other models' K=10 results do not automatically have significance tests.</p>}
+        <p className="text-xs text-neutral-400 mt-4">Significance does not establish practical importance. A non-significant result does not prove equivalence. Unadjusted confidence intervals can exclude zero even when the Holm-adjusted p-value is not significant.</p>
       </div>
       <div className="overflow-x-auto rounded-lg border border-neutral-700">
         <table className="w-full text-sm text-left whitespace-nowrap">
