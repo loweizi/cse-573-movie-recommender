@@ -1,18 +1,14 @@
-
 import argparse
 import json
-import pickle
 import time
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
-from ml_models.itemknn import ItemKNN
-from ml_models.sasrec_recommender import SASRecRecommender
 from ml_models.graphrag_reranker import GraphRAGReranker
 from ml_models.hybrid_recommender import HybridRecommender
-
+from ml_models.itemknn import ItemKNN
+from ml_models.sasrec_recommender import SASRecRecommender
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "ml_models/data/evaluation"
@@ -41,13 +37,11 @@ def audit_graph(graphrag):
     from collections import Counter
 
     node_types = Counter(
-        data.get("type", "unknown")
-        for _, data in graphrag.kg.nodes(data=True)
+        data.get("type", "unknown") for _, data in graphrag.kg.nodes(data=True)
     )
 
     relations = Counter(
-        data.get("relation", "unknown")
-        for _, _, data in graphrag.kg.edges(data=True)
+        data.get("relation", "unknown") for _, _, data in graphrag.kg.edges(data=True)
     )
 
     print("\nKnowledge graph audit:")
@@ -61,8 +55,7 @@ def normalize(scores):
     return HybridRecommender.normalize_scores(scores)
 
 
-def combine_scores(candidate_ids, candidate_scores,
-                   graph_ids, graph_scores, alpha=0.7):
+def combine_scores(candidate_ids, candidate_scores, graph_ids, graph_scores, alpha=0.7):
     retrieval_norm = normalize(candidate_scores)
     graph_norm = normalize(graph_scores)
 
@@ -71,9 +64,8 @@ def combine_scores(candidate_ids, candidate_scores,
     combined = []
 
     for movie_id, score in zip(candidate_ids, retrieval_norm):
-        final_score = (
-            alpha * float(score)
-            + (1 - alpha) * float(graph_map.get(movie_id, 0))
+        final_score = alpha * float(score) + (1 - alpha) * float(
+            graph_map.get(movie_id, 0)
         )
 
         combined.append((int(movie_id), final_score))
@@ -83,10 +75,7 @@ def combine_scores(candidate_ids, candidate_scores,
 
 
 def genre_ild(recommendations, genre_map):
-    genres = [
-        genre_map.get(movie_id, set())
-        for movie_id in recommendations
-    ]
+    genres = [genre_map.get(movie_id, set()) for movie_id in recommendations]
 
     distances = []
 
@@ -122,9 +111,18 @@ def metrics(recommendations, target, genre_map, k=10):
     }
 
 
-def evaluate_user(user_id, history, target,
-                  itemknn, sasrec, graphrag,
-                  catalog, genre_map, k=10, alpha=0.7):
+def evaluate_user(
+    user_id,
+    history,
+    target,
+    itemknn,
+    sasrec,
+    graphrag,
+    catalog,
+    genre_map,
+    k=10,
+    alpha=0.7,
+):
 
     seen = set(history)
     results = {}
@@ -146,40 +144,31 @@ def evaluate_user(user_id, history, target,
             raise ValueError(f"{name}: item outside training catalog")
 
         if len(recs) != k:
-            raise ValueError(
-                f"{name}: expected {k} recommendations, got {len(recs)}"
-            )
+            raise ValueError(f"{name}: expected {k} recommendations, got {len(recs)}")
 
         row = metrics(recs, target, genre_map, k)
-        row.update({
-            "user_id": user_id,
-            "model": name,
-            "runtime_ms": elapsed * 1000,
-            "recommendations": "|".join(map(str, recs)),
-        })
+        row.update(
+            {
+                "user_id": user_id,
+                "model": name,
+                "runtime_ms": elapsed * 1000,
+                "recommendations": "|".join(map(str, recs)),
+            }
+        )
         results[name] = row
 
     def itemknn_recommend():
-        ids, _ = itemknn.recommend(
-            user_id, seen, n=k, exclude_seen=True
-        )
+        ids, _ = itemknn.recommend(user_id, seen, n=k, exclude_seen=True)
         return ids
 
     def sasrec_recommend():
-        output = sasrec.recommend(
-            user_id, top_k=k, split="full"
-        )
+        output = sasrec.recommend(user_id, top_k=k, split="full")
         return [int(x["movie_id"]) for x in output]
 
     def graph_recommend():
-        candidates = [
-            movie_id for movie_id in catalog
-            if movie_id not in seen
-        ]
+        candidates = [movie_id for movie_id in catalog if movie_id not in seen]
 
-        ids, _ = graphrag.rerank(
-            user_id, history, candidates, top_k=k
-        )
+        ids, _ = graphrag.rerank(user_id, history, candidates, top_k=k)
         return ids
 
     def hybrid_itemknn():
@@ -192,14 +181,11 @@ def evaluate_user(user_id, history, target,
         )
 
         return combine_scores(
-            candidate_ids, candidate_scores,
-            graph_ids, graph_scores, alpha
+            candidate_ids, candidate_scores, graph_ids, graph_scores, alpha
         )
 
     def hybrid_sasrec():
-        output = sasrec.recommend(
-            user_id, top_k=100, split="full"
-        )
+        output = sasrec.recommend(user_id, top_k=100, split="full")
 
         candidate_ids = [int(x["movie_id"]) for x in output]
         candidate_scores = [float(x["score"]) for x in output]
@@ -209,8 +195,7 @@ def evaluate_user(user_id, history, target,
         )
 
         return combine_scores(
-            candidate_ids, candidate_scores,
-            graph_ids, graph_scores, alpha
+            candidate_ids, candidate_scores, graph_ids, graph_scores, alpha
         )
 
     timed("ItemKNN", itemknn_recommend)
@@ -227,8 +212,11 @@ def main():
     parser.add_argument("--users", type=int, default=10)
     parser.add_argument("--k", type=int, default=10)
     parser.add_argument("--alpha", type=float, default=0.7)
-    parser.add_argument("--temporal", action="store_true",
-                        help="Use the globally chronological temporal benchmark")
+    parser.add_argument(
+        "--temporal",
+        action="store_true",
+        help="Use the globally chronological temporal benchmark",
+    )
     args = parser.parse_args()
 
     if args.users <= 0 or args.k <= 0:
@@ -237,14 +225,18 @@ def main():
         parser.error("--alpha must be between 0 and 1")
 
     data_dir = BASE / "ml_models/data/temporal_evaluation" if args.temporal else DATA
-    models_dir = BASE / "ml_models/models/temporal_evaluation" if args.temporal else MODELS
+    models_dir = (
+        BASE / "ml_models/models/temporal_evaluation" if args.temporal else MODELS
+    )
     if args.temporal:
         from ml_models.config import KG_DIR
+
         kg_path = KG_DIR / "temporal_evaluation/movie_kg.gpickle"
         movies_path = data_dir / "movies.csv"
         output_dir = BASE / "ml_models/evaluation/temporal_results"
     else:
         from ml_models.config import KG_DIR
+
         kg_path = KG_DIR / "movie_kg.gpickle"
         movies_path = BASE / "ml_models/data/processed/movies.csv"
         output_dir = BASE / "ml_models/evaluation/results"
@@ -259,25 +251,30 @@ def main():
         validation = pd.read_csv(data_dir / "validation.csv")
         if not (train["timestamp"] <= cutoff_train).all():
             raise ValueError("Training data exceeds training cutoff")
-        if not validation.empty and not (
-            (validation["timestamp"] > cutoff_train) &
-            (validation["timestamp"] <= cutoff_val)
-        ).all():
+        if (
+            not validation.empty
+            and not (
+                (validation["timestamp"] > cutoff_train)
+                & (validation["timestamp"] <= cutoff_val)
+            ).all()
+        ):
             raise ValueError("Validation data outside temporal window")
         if not (test["timestamp"] > cutoff_val).all():
             raise ValueError("Test data precedes or equals validation cutoff")
         if test["userId"].duplicated().any():
             raise ValueError("Expected exactly one test target per user")
-        print("Temporal cutoffs:", metadata["train_cutoff_utc"],
-              "and", metadata["validation_cutoff_utc"])
+        print(
+            "Temporal cutoffs:",
+            metadata["train_cutoff_utc"],
+            "and",
+            metadata["validation_cutoff_utc"],
+        )
         print("Test users:", len(test), "Training interactions:", len(train))
 
     if "timestamp" not in train.columns:
         raise ValueError("Evaluation training data needs timestamps")
 
-    train = train.sort_values(
-        ["userId", "timestamp", "movieId"]
-    )
+    train = train.sort_values(["userId", "timestamp", "movieId"])
 
     histories = {
         int(user_id): group["movieId"].astype(int).tolist()
@@ -285,8 +282,7 @@ def main():
     }
 
     targets = {
-        int(row.userId): int(row.movieId)
-        for row in test.itertuples(index=False)
+        int(row.userId): int(row.movieId) for row in test.itertuples(index=False)
     }
 
     catalog = set(train["movieId"].astype(int))
@@ -299,7 +295,10 @@ def main():
 
     itemknn, sasrec, graphrag = load_models(models_dir, kg_path)
     if args.temporal:
-        if graphrag.kg.number_of_nodes() != metadata["kg_nodes"] or graphrag.kg.number_of_edges() != metadata["kg_edges"]:
+        if (
+            graphrag.kg.number_of_nodes() != metadata["kg_nodes"]
+            or graphrag.kg.number_of_edges() != metadata["kg_edges"]
+        ):
             raise ValueError("Temporal KG size differs from split metadata")
     audit_graph(graphrag)
 
@@ -318,9 +317,7 @@ def main():
 
     if not catalog.issubset(set(graphrag.movie_features)):
         missing = catalog - set(graphrag.movie_features)
-        raise ValueError(
-            f"GraphRAG missing {len(missing)} training movies"
-        )
+        raise ValueError(f"GraphRAG missing {len(missing)} training movies")
 
     eligible_users = sorted(set(histories) & set(targets))
 
@@ -338,8 +335,7 @@ def main():
 
     for index, user_id in enumerate(users, 1):
         print(
-            f"Evaluating user {index}/{len(users)} "
-            f"(ID {user_id})...",
+            f"Evaluating user {index}/{len(users)} (ID {user_id})...",
             flush=True,
         )
 
@@ -360,18 +356,20 @@ def main():
 
     details = pd.DataFrame(rows)
 
-    summary = (
-        details.groupby("model", as_index=False)
-        .agg(
-            precision_at_10=("precision", "mean"),
-            recall_at_10=("recall", "mean"),
-            ndcg_at_10=("ndcg", "mean"),
-            ild_at_10=("ild", "mean"),
-            runtime_ms=("runtime_ms", "mean"),
-        )
+    summary = details.groupby("model", as_index=False).agg(
+        precision_at_10=("precision", "mean"),
+        recall_at_10=("recall", "mean"),
+        ndcg_at_10=("ndcg", "mean"),
+        ild_at_10=("ild", "mean"),
+        runtime_ms=("runtime_ms", "mean"),
     )
 
-    summary = summary.rename(columns={f"{metric}_at_10": f"{metric}_at_{args.k}" for metric in ("precision", "recall", "ndcg", "ild")})
+    summary = summary.rename(
+        columns={
+            f"{metric}_at_10": f"{metric}_at_{args.k}"
+            for metric in ("precision", "recall", "ndcg", "ild")
+        }
+    )
 
     summary["model"] = pd.Categorical(
         summary["model"], categories=MODEL_NAMES, ordered=True

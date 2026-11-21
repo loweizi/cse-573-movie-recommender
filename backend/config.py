@@ -8,7 +8,7 @@ DEFAULT_ML_MODELS_PATH = BASE_DIR / "ml_models"
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
     SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", "postgresql://localhost/netflix_clone"
+        "DATABASE_URL", "sqlite:///netflix_clone.db"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
