@@ -1,9 +1,9 @@
+import logging
+import pickle
+
 import numpy as np
-import pandas as pd
 from scipy.sparse import csr_matrix
 from sklearn.metrics.pairwise import cosine_similarity
-import pickle
-import logging
 
 from .config import MODELS_DIR
 
@@ -34,8 +34,7 @@ class ItemKNN:
         data = train_df["rating"].values
 
         self.user_item_matrix = csr_matrix(
-            (data, (rows, cols)),
-            shape=(len(self.user_ids), len(self.item_ids))
+            (data, (rows, cols)), shape=(len(self.user_ids), len(self.item_ids))
         )
 
         self.similarity_matrix = cosine_similarity(
@@ -43,6 +42,15 @@ class ItemKNN:
         )
 
     def predict_score(self, user_id, item_id):
+
+        if (
+            self.user_to_idx is None
+            or self.item_to_idx is None
+            or self.user_item_matrix is None
+            or self.similarity_matrix is None
+        ):
+            raise RuntimeError("required instance variable was not initialized")
+
         if user_id not in self.user_to_idx or item_id not in self.item_to_idx:
             return 0.0
 
@@ -59,7 +67,7 @@ class ItemKNN:
         rated_values = user_ratings[rated_items]
 
         if len(item_sims) > self.k:
-            top_k_indices = np.argsort(item_sims)[-self.k:]
+            top_k_indices = np.argsort(item_sims)[-self.k :]
             item_sims = item_sims[top_k_indices]
             rated_values = rated_values[top_k_indices]
 
@@ -72,6 +80,10 @@ class ItemKNN:
         return float(score)
 
     def recommend(self, user_id, user_history, n=10, exclude_seen=True):
+
+        if self.item_ids is None:
+            raise RuntimeError("item_ids was not initialized")
+
         candidate_items = list(self.item_ids)
 
         if exclude_seen:

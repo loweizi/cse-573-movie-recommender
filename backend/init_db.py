@@ -4,7 +4,6 @@ Run this to create the database tables
 """
 
 from app import app, db
-from models import User, Watchlist
 
 
 def init_database():

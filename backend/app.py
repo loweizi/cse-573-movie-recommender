@@ -2,16 +2,13 @@ import csv
 import re
 from pathlib import Path
 
-from auth import auth_bp
 from config import Config
-from demo import demo_bp
 from dotenv import load_dotenv
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from models import db
 from movielens_demo import movielens_demo_bp
-from movies import movies_bp
 from recommendations import recommendations_bp
 
 # Load environment variables
@@ -43,10 +40,7 @@ db.init_app(app)
 jwt = JWTManager(app)
 
 # Register blueprints
-app.register_blueprint(auth_bp)
-app.register_blueprint(movies_bp)
 app.register_blueprint(recommendations_bp)
-app.register_blueprint(demo_bp)
 app.register_blueprint(movielens_demo_bp, url_prefix="/api/movielens")
 
 

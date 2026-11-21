@@ -263,7 +263,15 @@ class RecommendationEngine:
         rec_ids: list[int] = []
         scores: list[float] = []
 
-        if not fallback_reason:
+        # Check
+        if not (
+            isinstance(self.itemknn_model, ItemKNN)
+            and isinstance(self.itemknn_model.user_to_idx, dict)
+            and isinstance(self.hybrid_model, HybridRecommender)
+        ):
+            fallback_reason = "models_not_initialized"
+
+        elif not fallback_reason:
             if requested_mode == "itemknn":
                 if (
                     effective_user_id is not None
@@ -278,9 +286,6 @@ class RecommendationEngine:
             elif requested_mode == "hybrid":
                 if (
                     effective_user_id is not None
-                    and isinstance(self.itemknn_model, ItemKNN)
-                    and isinstance(self.itemknn_model.user_to_idx, dict)
-                    and isinstance(self.hybrid_model, HybridRecommender)
                     and effective_user_id in self.itemknn_model.user_to_idx
                 ):
                     rec_ids, scores = self.hybrid_model.recommend(
