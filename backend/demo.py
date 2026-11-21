@@ -404,10 +404,10 @@ def get_user_profile(user_id):
     """Get detailed user profile with viewing history"""
     if user_id not in DEMO_USERS:
         return jsonify({'error': 'User not found'}), 404
-    
+
     user = DEMO_USERS[user_id]
     all_movies = user['initial_movies'] + user['rated_movies']
-    
+
     return jsonify({
         'id': user['id'],
         'name': user['name'],
@@ -425,9 +425,9 @@ def get_recommendations(user_id):
     """Get personalized recommendations for a user"""
     if user_id not in DEMO_USERS:
         return jsonify({'error': 'User not found'}), 404
-    
+
     user = DEMO_USERS[user_id]
-    
+
     # Determine which recommendation state to return
     if user_id == 'sarah' and any(m['id'] == 466282 for m in user['rated_movies']):
         recs = RECOMMENDATIONS['sarah']['after_tenet']
@@ -437,7 +437,7 @@ def get_recommendations(user_id):
         recs = RECOMMENDATIONS['emma']['after_green_mile']
     else:
         recs = RECOMMENDATIONS[user_id]['initial']
-    
+
     return jsonify({
         'user_id': user_id,
         'recommendations': recs
@@ -449,17 +449,17 @@ def get_recommendations(user_id):
 def rate_movie():
     """Rate a movie for a demo user"""
     data = request.get_json()
-    
+
     if not data or 'user_id' not in data or 'movie_id' not in data or 'rating' not in data:
         return jsonify({'error': 'Missing required fields'}), 400
-    
+
     user_id = data['user_id']
     movie_id = data['movie_id']
     rating = data['rating']
-    
+
     if user_id not in DEMO_USERS:
         return jsonify({'error': 'User not found'}), 404
-    
+
     # Add movie to user's rated movies if not already there
     user = DEMO_USERS[user_id]
     if not any(m['id'] == movie_id for m in user['rated_movies']):
@@ -477,10 +477,10 @@ def rate_movie():
                     break
             if movie_details:
                 break
-        
+
         if movie_details:
             user['rated_movies'].append(movie_details)
-    
+
     return jsonify({
         'success': True,
         'message': f"Rated {movie_id} with {rating} stars"
@@ -493,11 +493,10 @@ def reset_user(user_id):
     """Reset a user's demo state"""
     if user_id not in DEMO_USERS:
         return jsonify({'error': 'User not found'}), 404
-    
+
     DEMO_USERS[user_id]['rated_movies'] = []
-    
+
     return jsonify({
         'success': True,
         'message': f"Reset {user_id}'s demo state"
     }), 200
-

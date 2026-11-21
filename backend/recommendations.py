@@ -35,6 +35,7 @@ def get_recommendations():
             .all()
         )
 
+
     try:
         engine = get_recommendation_engine(
             current_app.config["RECOMMENDER_ASSETS_PATH"],

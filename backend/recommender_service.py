@@ -1,20 +1,19 @@
-import os
-import pickle
-import time
-import threading
 import logging
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+import pickle
+import threading
+import time
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
-
-from tmdb_service import TMDBService
 from ml_models import config as ml_config
-from ml_models.itemknn import ItemKNN
-from ml_models.hybrid_recommender import HybridRecommender
-from ml_models.graphrag_reranker import GraphRAGReranker
 from ml_models.diversity_reranker import rerank_personalized
+from ml_models.graphrag_reranker import GraphRAGReranker
+from ml_models.hybrid_recommender import HybridRecommender
+from ml_models.itemknn import ItemKNN
 from ml_models.preference_learner import learn_preferences
+from tmdb_service import TMDBService
 
 logger = logging.getLogger(__name__)
 
@@ -34,14 +33,14 @@ class RecommendationEngine:
         self._ready = False
         self._lock = threading.Lock()
 
-        self.itemknn_model: Optional[ItemKNN] = None
-        self.hybrid_model: Optional[HybridRecommender] = None
-        self.graph_model: Optional[GraphRAGReranker] = None
+        self.itemknn_model: ItemKNN | None = None
+        self.hybrid_model: HybridRecommender | None = None
+        self.graph_model: GraphRAGReranker | None = None
 
-        self.user_history: Dict[str, Dict[int, List[int]]] = {}
-        self.ml_to_tmdb: Dict[int, int] = {}
-        self.tmdb_to_ml: Dict[int, int] = {}
-        self.tmdb_cache: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+        self.user_history: dict[str, dict[int, list[int]]] = {}
+        self.ml_to_tmdb: dict[int, int] = {}
+        self.tmdb_to_ml: dict[int, int] = {}
+        self.tmdb_cache: dict[int, tuple[float, dict[str, Any]]] = {}
         self.user_ratings = {}
         self._profile_cache = {}
 
@@ -91,9 +90,13 @@ class RecommendationEngine:
                 ratings_path = ml_config.PROCESSED_DATA_DIR / filename
                 if not ratings_path.exists():
                     continue
-                ratings_df = pd.read_csv(ratings_path, usecols=["userId", "movieId", "rating"])
+                ratings_df = pd.read_csv(
+                    ratings_path, usecols=["userId", "movieId", "rating"]
+                )
                 self.user_ratings = {
-                    int(uid): dict(zip(group["movieId"].astype(int), group["rating"].astype(float)))
+                    int(uid): dict(
+                        zip(group["movieId"].astype(int), group["rating"].astype(float))
+                    )
                     for uid, group in ratings_df.groupby("userId")
                 }
                 logger.info("Loaded training ratings from %s", ratings_path)
@@ -107,15 +110,14 @@ class RecommendationEngine:
 
             logger.info("Initializing hybrid recommender")
             self.hybrid_model = HybridRecommender(
-                itemknn_model=self.itemknn_model,
-                graphrag_model=self.graph_model
+                itemknn_model=self.itemknn_model, graphrag_model=self.graph_model
             )
 
             ml_config.BASE_DIR = original_base
             self._ready = True
             logger.info("Recommendation engine ready")
 
-    def _extract_watchlist_history(self, watchlist_items: Sequence[Any]) -> List[int]:
+    def _extract_watchlist_history(self, watchlist_items: Sequence[Any]) -> list[int]:
         history = []
         seen = set()
         for entry in watchlist_items:
@@ -139,13 +141,11 @@ class RecommendationEngine:
         return history
 
     def _resolve_user_history(
-        self,
-        ml_user_id: Optional[int],
-        watchlist_items: Sequence[Any]
-    ) -> Tuple[List[int], Optional[str], Optional[int]]:
-        history: List[int] = []
-        source: Optional[str] = None
-        effective_user_id: Optional[int] = None
+        self, ml_user_id: int | None, watchlist_items: Sequence[Any]
+    ) -> tuple[list[int], str | None, int | None]:
+        history: list[int] = []
+        source: str | None = None
+        effective_user_id: int | None = None
 
         if ml_user_id is not None:
             ml_user_id = int(ml_user_id)
@@ -163,7 +163,7 @@ class RecommendationEngine:
 
         return history, source, effective_user_id
 
-    def _add_context_movie(self, history: List[int], tmdb_movie_id: Optional[int]):
+    def _add_context_movie(self, history: list[int], tmdb_movie_id: int | None):
         if tmdb_movie_id is None:
             return
 
@@ -176,7 +176,7 @@ class RecommendationEngine:
         if ml_id and ml_id not in history:
             history.append(ml_id)
 
-    def _get_tmdb_movie(self, tmdb_id: int) -> Optional[Dict[str, Any]]:
+    def _get_tmdb_movie(self, tmdb_id: int) -> dict[str, Any] | None:
         cached = self.tmdb_cache.get(tmdb_id)
         now = time.time()
 
@@ -191,11 +191,8 @@ class RecommendationEngine:
         return details
 
     def _build_recommendation_payload(
-        self,
-        movie_ids: List[int],
-        scores: List[float],
-        limit: int
-    ) -> List[Dict[str, Any]]:
+        self, movie_ids: list[int], scores: list[float], limit: int
+    ) -> list[dict[str, Any]]:
         payload = []
 
         for movie_id, score in zip(movie_ids, scores):
@@ -207,17 +204,19 @@ class RecommendationEngine:
             if not tmdb_data:
                 continue
 
-            payload.append({
-                "id": int(tmdb_id),
-                "movieId": int(movie_id),
-                "title": tmdb_data.get("title"),
-                "overview": tmdb_data.get("overview"),
-                "poster_path": tmdb_data.get("poster_path"),
-                "backdrop_path": tmdb_data.get("backdrop_path"),
-                "release_date": tmdb_data.get("release_date"),
-                "vote_average": tmdb_data.get("vote_average"),
-                "score": round(float(score), 4) if score is not None else None
-            })
+            payload.append(
+                {
+                    "id": int(tmdb_id),
+                    "movieId": int(movie_id),
+                    "title": tmdb_data.get("title"),
+                    "overview": tmdb_data.get("overview"),
+                    "poster_path": tmdb_data.get("poster_path"),
+                    "backdrop_path": tmdb_data.get("backdrop_path"),
+                    "release_date": tmdb_data.get("release_date"),
+                    "vote_average": tmdb_data.get("vote_average"),
+                    "score": round(float(score), 4) if score is not None else None,
+                }
+            )
 
             if len(payload) >= limit:
                 break
@@ -229,18 +228,20 @@ class RecommendationEngine:
         *,
         limit: int = 10,
         mode: str = "hybrid",
-        ml_user_id: Optional[int] = None,
+        ml_user_id: int | None = None,
         watchlist_items: Sequence[Any] = (),
-        movie_context_tmdb: Optional[int] = None,
+        movie_context_tmdb: int | None = None,
         personalized: bool = True,
-        preference_effect: Optional[str] = None
-    ) -> Dict[str, Any]:
+        preference_effect: str | None = None,
+    ) -> dict[str, Any]:
         self._ensure_resources()
 
         limit = max(1, min(limit, 20))
         requested_mode = (mode or "hybrid").lower()
         if requested_mode not in ("itemknn", "graph", "hybrid"):
-            raise RecommendationError(f"Unsupported recommendation mode: {requested_mode}")
+            raise RecommendationError(
+                f"Unsupported recommendation mode: {requested_mode}"
+            )
         # Legacy personalized flag remains supported for older callers.
         effect = preference_effect or ("both" if personalized else "baseline")
         if effect not in ("baseline", "diversity", "runtime", "both"):
@@ -249,8 +250,7 @@ class RecommendationEngine:
         candidate_limit = max(limit, 40)
 
         history, history_source, effective_user_id = self._resolve_user_history(
-            ml_user_id,
-            watchlist_items
+            ml_user_id, watchlist_items
         )
 
         self._add_context_movie(history, movie_context_tmdb)
@@ -260,67 +260,74 @@ class RecommendationEngine:
             fallback_reason = "missing_history"
 
         model_used = requested_mode
-        rec_ids: List[int] = []
-        scores: List[float] = []
+        rec_ids: list[int] = []
+        scores: list[float] = []
 
         if not fallback_reason:
             if requested_mode == "itemknn":
                 if (
-                    effective_user_id is not None and
-                    effective_user_id in self.itemknn_model.user_to_idx
+                    effective_user_id is not None
+                    and effective_user_id in self.itemknn_model.user_to_idx
                 ):
                     rec_ids, scores = self.itemknn_model.recommend(
-                        effective_user_id,
-                        history,
-                        n=candidate_limit,
-                        exclude_seen=True
+                        effective_user_id, history, n=candidate_limit, exclude_seen=True
                     )
                 else:
                     fallback_reason = "unknown_user"
 
             elif requested_mode == "hybrid":
                 if (
-                    effective_user_id is not None and
-                    effective_user_id in self.itemknn_model.user_to_idx
+                    effective_user_id is not None
+                    and isinstance(self.itemknn_model, ItemKNN)
+                    and isinstance(self.itemknn_model.user_to_idx, dict)
+                    and isinstance(self.hybrid_model, HybridRecommender)
+                    and effective_user_id in self.itemknn_model.user_to_idx
                 ):
                     rec_ids, scores = self.hybrid_model.recommend(
-                        effective_user_id,
-                        history,
-                        n=candidate_limit,
-                        exclude_seen=True
+                        effective_user_id, history, n=candidate_limit, exclude_seen=True
                     )
                 else:
                     fallback_reason = "unknown_user"
 
-            if fallback_reason is None and requested_mode == "graph":
+            if (
+                fallback_reason is None
+                and requested_mode == "graph"
+                and isinstance(self.graph_model, GraphRAGReranker)
+            ):
                 rec_ids, scores = self.graph_model.recommend(
                     effective_user_id or -1,
                     history,
                     n=candidate_limit,
-                    exclude_seen=True
+                    exclude_seen=True,
                 )
 
-        if (fallback_reason or not rec_ids) and history:
+        if (
+            (fallback_reason or not rec_ids)
+            and history
+            and isinstance(self.graph_model, GraphRAGReranker)
+        ):
             model_used = "graph"
             fallback_reason = fallback_reason or "graph_fallback"
             rec_ids, scores = self.graph_model.recommend(
-                effective_user_id or -1,
-                history,
-                n=candidate_limit,
-                exclude_seen=True
+                effective_user_id or -1, history, n=candidate_limit, exclude_seen=True
             )
 
         learned_profile = None
         if history:
             # Use the user's training history only; context movies are not
             # evidence of a positive rating.
-            training_history = (self.user_history.get("train", {}).get(effective_user_id, [])
-                                if effective_user_id is not None else history)
+            training_history = (
+                self.user_history.get("train", {}).get(effective_user_id, [])
+                if effective_user_id is not None
+                else history
+            )
             ratings = self.user_ratings.get(effective_user_id, {})
             # Cap TMDB lookups: history sampling and candidate pool. Cache
             # details across requests; skip missing runtimes gracefully.
             runtime_map = {}
-            for movie_id in list(reversed(list(training_history)))[:30] + list(rec_ids[:40]):
+            for movie_id in list(reversed(list(training_history)))[:30] + list(
+                rec_ids[:40]
+            ):
                 movie_id = int(movie_id)
                 tmdb_id = self.ml_to_tmdb.get(movie_id)
                 if not tmdb_id or movie_id in runtime_map:
@@ -333,13 +340,19 @@ class RecommendationEngine:
                 except Exception:
                     logger.warning("Runtime lookup failed for movie %s", movie_id)
             learned_profile = learn_preferences(
-                training_history, self.graph_model.movie_features,
-                ratings=ratings, runtimes=runtime_map,
+                training_history,
+                self.graph_model.movie_features,
+                ratings=ratings,
+                runtimes=runtime_map,
             )
             if rec_ids and effect != "baseline":
                 rec_ids, scores = rerank_personalized(
-                    rec_ids, scores, self.graph_model.movie_features,
-                    learned_profile, runtimes=runtime_map, limit=limit,
+                    rec_ids,
+                    scores,
+                    self.graph_model.movie_features,
+                    learned_profile,
+                    runtimes=runtime_map,
+                    limit=limit,
                     use_diversity=effect in ("diversity", "both"),
                     use_runtime=effect in ("runtime", "both"),
                 )
@@ -363,18 +376,15 @@ class RecommendationEngine:
             "count": len(payload),
             "fallback": fallback,
             "fallback_reason": fallback_reason,
-            "recommendations": payload
+            "recommendations": payload,
         }
 
 
-_engine: Optional[RecommendationEngine] = None
+_engine: RecommendationEngine | None = None
 _engine_lock = threading.Lock()
 
 
-def get_recommendation_engine(
-    assets_path: str,
-    cache_ttl: int
-) -> RecommendationEngine:
+def get_recommendation_engine(assets_path: str, cache_ttl: int) -> RecommendationEngine:
     global _engine
 
     with _engine_lock:
