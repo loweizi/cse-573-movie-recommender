@@ -195,6 +195,7 @@ movieId,title,genres
 241,Fluke (1995),Children|Drama
 242,Farinelli: il castrato (1994),Drama|Musical
 243,Gordy (1995),Children|Comedy|Fantasy
+244,Gumby: The Movie (1995),Animation|Children
 246,Hoop Dreams (1994),Documentary
 247,Heavenly Creatures (1994),Crime|Drama
 248,Houseguest (1994),Comedy
@@ -378,6 +379,7 @@ movieId,title,genres
 467,Live Nude Girls (1995),Comedy
 468,"Englishman Who Went Up a Hill But Came Down a Mountain, The (1995)",Comedy|Romance
 469,"House of the Spirits, The (1993)",Drama|Romance
+470,House Party 3 (1994),Comedy
 471,"Hudsucker Proxy, The (1994)",Comedy
 472,I'll Do Anything (1994),Comedy|Drama
 473,In the Army Now (1994),Comedy|War
@@ -526,6 +528,7 @@ movieId,title,genres
 695,True Crime (1996),Mystery|Thriller
 697,Feeling Minnesota (1996),Drama|Romance
 700,Angus (1995),Comedy
+702,Faces (1968),Drama
 703,Boys (1996),Drama
 704,"Quest, The (1996)",Action|Adventure
 707,Mulholland Falls (1996),Crime|Drama|Thriller
@@ -1023,8 +1026,10 @@ movieId,title,genres
 1446,Kolya (Kolja) (1996),Comedy|Drama
 1447,Gridlock'd (1997),Crime
 1449,Waiting for Guffman (1996),Comedy
+1450,Prisoner of the Mountains (Kavkazsky plennik) (1996),War
 1453,"Beautician and the Beast, The (1997)",Comedy|Romance
 1454,SubUrbia (1997),Comedy|Drama
+1456,"Pest, The (1997)",Comedy
 1457,Fools Rush In (1997),Comedy|Drama|Romance
 1459,Absolute Power (1997),Mystery|Thriller
 1460,That Darn Cat (1997),Children|Comedy|Mystery
@@ -1274,6 +1279,7 @@ movieId,title,genres
 1940,Gentleman's Agreement (1947),Drama
 1941,Hamlet (1948),Drama
 1942,All the King's Men (1949),Drama
+1943,"Greatest Show on Earth, The (1952)",Drama
 1944,From Here to Eternity (1953),Drama|Romance|War
 1945,On the Waterfront (1954),Crime|Drama
 1946,Marty (1955),Drama|Romance
@@ -1790,6 +1796,7 @@ movieId,title,genres
 2643,Superman IV: The Quest for Peace (1987),Action|Adventure|Sci-Fi
 2644,Dracula (1931),Horror
 2648,Frankenstein (1931),Drama|Horror|Sci-Fi
+2649,Son of Frankenstein (1939),Horror
 2651,Frankenstein Meets the Wolf Man (1943),Horror
 2654,"Wolf Man, The (1941)",Drama|Fantasy|Horror
 2656,Tarantula (1955),Horror|Sci-Fi
@@ -1858,7 +1865,6 @@ movieId,title,genres
 2748,Allan Quatermain and the Lost City of Gold (1987),Action|Adventure|Comedy
 2749,"Morning After, The (1986)",Drama|Mystery
 2750,Radio Days (1987),Comedy|Drama
-2751,From the Hip (1987),Comedy|Drama
 2752,Outrageous Fortune (1987),Comedy|Mystery
 2757,Frances (1982),Drama
 2759,Dick (1999),Comedy
@@ -1947,7 +1953,6 @@ movieId,title,genres
 2889,"Mystery, Alaska (1999)",Children|Comedy
 2890,Three Kings (1999),Action|Adventure|Comedy|Drama|War
 2891,"Happy, Texas (1999)",Comedy
-2894,Romance (1999),Drama|Romance
 2898,"Dark Half, The (1993)",Horror|Mystery
 2899,Gulliver's Travels (1939),Adventure|Animation|Children
 2900,Monkey Shines (1988),Horror|Sci-Fi
@@ -2064,7 +2069,6 @@ movieId,title,genres
 3066,Tora! Tora! Tora! (1970),Action|Drama|War
 3067,Women on the Verge of a Nervous Breakdown (Mujeres al borde de un ataque de nervios) (1988),Comedy|Drama
 3068,"Verdict, The (1982)",Drama|Mystery
-3069,"Effect of Gamma Rays on Man-in-the-Moon Marigolds, The (1972)",Drama
 3070,"Adventures of Buckaroo Banzai Across the 8th Dimension, The (1984)",Adventure|Comedy|Sci-Fi
 3071,Stand and Deliver (1988),Comedy|Drama
 3072,Moonstruck (1987),Comedy|Romance
@@ -2156,7 +2160,6 @@ movieId,title,genres
 3210,Fast Times at Ridgemont High (1982),Comedy|Drama|Romance
 3211,"Cry in the Dark, A (1988)",Drama
 3213,Batman: Mask of the Phantasm (1993),Animation|Children
-3214,American Flyers (1985),Drama
 3217,"Star Is Born, A (1937)",Drama
 3219,Pacific Heights (1990),Mystery|Thriller
 3221,"Draughtsman's Contract, The (1982)",Drama
@@ -2271,6 +2274,7 @@ movieId,title,genres
 3429,Creature Comforts (1989),Animation|Comedy
 3430,Death Wish (1974),Action|Crime|Drama
 3431,Death Wish 2 (1982),Action|Drama
+3432,Death Wish 3 (1985),Action|Drama
 3435,Double Indemnity (1944),Crime|Drama|Film-Noir
 3436,Dying Young (1991),Drama|Romance
 3438,Teenage Mutant Ninja Turtles (1990),Action|Children|Comedy|Fantasy|Sci-Fi
@@ -2375,7 +2379,6 @@ movieId,title,genres
 3616,Loser (2000),Comedy|Romance
 3617,Road Trip (2000),Comedy
 3618,Small Time Crooks (2000),Comedy|Crime
-3622,"Twelve Chairs, The (1970)",Comedy
 3623,Mission: Impossible II (2000),Action|Adventure|Thriller
 3624,Shanghai Noon (2000),Action|Adventure|Comedy|Western
 3627,Carnival of Souls (1962),Horror|Thriller
@@ -2441,7 +2444,6 @@ movieId,title,genres
 3735,Serpico (1973),Crime|Drama
 3736,"Ace in the Hole (Big Carnival, The) (1951)",Drama
 3738,"Sugarland Express, The (1974)",Drama
-3739,Trouble in Paradise (1932),Comedy|Romance
 3740,Big Trouble in Little China (1986),Action|Adventure|Comedy|Fantasy
 3741,Badlands (1973),Crime|Drama|Thriller
 3742,Battleship Potemkin (1925),Drama|War
@@ -2473,11 +2475,9 @@ movieId,title,genres
 3787,Shower (Xizao) (1999),Comedy
 3788,Blow-Up (Blowup) (1966),Drama|Mystery
 3789,"Pawnbroker, The (1964)",Drama
-3790,Groove (2000),Drama
 3791,Footloose (1984),Drama
 3793,X-Men (2000),Action|Adventure|Sci-Fi
 3794,Chuck & Buck (2000),Comedy|Drama
-3795,"Five Senses, The (1999)",Drama
 3798,What Lies Beneath (2000),Drama|Horror|Mystery
 3799,Pokémon the Movie 2000 (2000),Animation|Children
 3801,Anatomy of a Murder (1959),Drama|Mystery
@@ -2506,6 +2506,7 @@ movieId,title,genres
 3841,Air America (1990),Action|Comedy
 3844,Steel Magnolias (1989),Drama
 3852,"Tao of Steve, The (2000)",Comedy
+3855,"Affair of Love, An (Liaison pornographique, Une) (1999)",Drama|Romance
 3857,Bless the Child (2000),Thriller
 3858,Cecil B. DeMented (2000),Comedy
 3861,"Replacements, The (2000)",Comedy
@@ -2804,6 +2805,7 @@ movieId,title,genres
 4428,"Misfits, The (1961)",Comedy|Drama|Romance|Western
 4432,Sweet Smell of Success (1957),Drama|Film-Noir
 4437,Suspiria (1977),Horror
+4441,Game of Death (1978),Action
 4443,Outland (1981),Action|Sci-Fi|Thriller
 4444,"Way of the Dragon, The (a.k.a. Return of the Dragon) (Meng long guo jiang) (1972)",Action|Crime
 4446,Final Fantasy: The Spirits Within (2001),Adventure|Animation|Fantasy|Sci-Fi
@@ -2900,6 +2902,7 @@ movieId,title,genres
 4646,Greenfingers (2000),Comedy|Drama
 4649,Wet Hot American Summer (2001),Comedy
 4654,Road House (1989),Action|Drama
+4658,Santa Sangre (1989),Drama|Horror|Mystery|Thriller
 4661,Sea of Love (1989),Crime|Drama|Thriller
 4662,"See No Evil, Hear No Evil (1989)",Comedy|Crime
 4665,Shocker (1989),Horror
@@ -2916,11 +2919,14 @@ movieId,title,genres
 4686,Weekend at Bernie's II (1993),Adventure|Comedy
 4688,Black Robe (1991),Adventure|Drama
 4690,"Cotton Club, The (1984)",Crime|Musical
+4692,"Hotel New Hampshire, The (1984)",Drama
+4697,Basket Case (1982),Comedy|Horror
 4699,Original Sin (2001),Drama|Romance|Thriller
 4700,"Princess Diaries, The (2001)",Children|Comedy|Romance
 4701,Rush Hour 2 (2001),Action|Comedy
 4703,Chocolat (1988),Drama
 4705,"Cage aux Folles, La (1978)",Comedy
+4708,Marat/Sade (1966),Drama|Musical
 4709,Paint Your Wagon (1969),Comedy|Musical|Western
 4710,"Shootist, The (1976)",Drama|Western
 4713,Altered States (1980),Drama|Sci-Fi
@@ -3156,7 +3162,6 @@ movieId,title,genres
 5329,"Salton Sea, The (2002)",Crime|Drama|Thriller
 5333,Bob le Flambeur (1955),Crime|Drama
 5334,Cadillac Man (1990),Comedy|Crime
-5337,Delirious (1991),Comedy
 5339,Husbands and Wives (1992),Comedy|Drama
 5341,Lenny (1974),Drama
 5348,Hollywood Ending (2002),Comedy|Drama
@@ -3295,7 +3300,6 @@ movieId,title,genres
 5749,Ghost Story (1981),Drama|Horror
 5752,Gregory's Girl (1981),Comedy|Romance
 5772,My Dinner with André (1981),Drama
-5780,Polyester (1981),Comedy
 5782,"Professional, The (Le professionnel) (1981)",Action|Drama|Thriller
 5784,Ghost Ship (2002),Horror
 5785,Jackass: The Movie (2002),Action|Comedy|Documentary
@@ -3308,7 +3312,6 @@ movieId,title,genres
 5801,"Russians Are Coming, the Russians Are Coming, The (1966)",Comedy|War
 5803,I Spy (2002),Action|Adventure|Comedy|Crime
 5804,"Santa Clause 2, The (2002)",Children|Comedy|Fantasy|Romance
-5808,"Weight of Water, The (2000)",Thriller
 5809,Femme Fatale (2002),Crime|Thriller
 5810,8 Mile (2002),Drama
 5812,Far from Heaven (2002),Drama|Romance
@@ -3350,6 +3353,8 @@ movieId,title,genres
 5969,My Girl 2 (1994),Comedy|Drama|Romance
 5970,My Girl (1991),Comedy|Drama|Romance
 5971,My Neighbor Totoro (Tonari no Totoro) (1988),Animation|Children|Drama|Fantasy
+5974,"Thief of Bagdad, The (1940)",Adventure|Fantasy
+5981,"Day of the Triffids, The (1962)",Horror|Sci-Fi
 5989,Catch Me If You Can (2002),Crime|Drama
 5991,Chicago (2002),Comedy|Crime|Drama|Musical
 5992,"Hours, The (2002)",Drama|Romance
@@ -3412,6 +3417,7 @@ movieId,title,genres
 6283,Cowboy Bebop: The Movie (Cowboy Bebop: Tengoku no Tobira) (2001),Action|Animation|Sci-Fi|Thriller
 6286,"Man Without a Past, The (Mies vailla menneisyyttä) (2002)",Comedy|Crime|Drama
 6287,Anger Management (2003),Comedy
+6288,Better Luck Tomorrow (2002),Crime|Drama
 6290,House of 1000 Corpses (2003),Horror
 6291,Lilya 4-Ever (Lilja 4-ever) (2002),Crime|Drama
 6294,Bulletproof Monk (2003),Action|Adventure|Sci-Fi
@@ -3429,8 +3435,10 @@ movieId,title,genres
 6332,"Lizzie McGuire Movie, The (2003)",Children|Comedy|Romance
 6333,X2: X-Men United (2003),Action|Adventure|Sci-Fi|Thriller
 6335,"Dancer Upstairs, The (2002)",Crime|Drama|Thriller
+6337,Owning Mahowny (2003),Crime|Drama|Thriller
 6338,Daddy Day Care (2003),Children|Comedy
 6339,"Man on the Train (Homme du train, L') (2002)",Comedy|Drama
+6344,101 Reykjavik (101 Reykjavík) (2000),Comedy|Drama|Romance
 6350,Laputa: Castle in the Sky (Tenkû no shiro Rapyuta) (1986),Action|Adventure|Animation|Children|Fantasy|Sci-Fi
 6365,"Matrix Reloaded, The (2003)",Action|Adventure|Sci-Fi|Thriller|IMAX
 6367,Down with Love (2003),Comedy|Romance
@@ -3511,6 +3519,7 @@ movieId,title,genres
 6664,Commando (1985),Action|Adventure
 6666,"Discreet Charm of the Bourgeoisie, The (Charme discret de la bourgeoisie, Le) (1972)",Comedy|Drama|Fantasy
 6669,Ikiru (1952),Drama
+6686,"Medallion, The (2003)",Action|Comedy|Crime|Fantasy
 6695,Jeepers Creepers 2 (2003),Horror|Thriller
 6707,Cabin Fever (2002),Horror|Thriller
 6708,Matchstick Men (2003),Comedy|Crime|Drama
@@ -3563,6 +3572,7 @@ movieId,title,genres
 6862,Out of Time (2003),Crime|Drama|Thriller
 6863,School of Rock (2003),Comedy|Musical
 6867,"Station Agent, The (2003)",Comedy|Drama
+6869,Bus 174 (Ônibus 174) (2002),Crime|Documentary
 6870,Mystic River (2003),Crime|Drama|Mystery
 6873,Intolerable Cruelty (2003),Comedy|Romance
 6874,Kill Bill: Vol. 1 (2003),Action|Crime|Thriller
@@ -3574,6 +3584,7 @@ movieId,title,genres
 6889,Brother Bear (2003),Adventure|Animation|Children
 6890,Elephant (2003),Drama
 6893,"Italian Job, The (1969)",Action|Comedy|Crime
+6920,"Cercle Rouge, Le (Red Circle, The) (1970)",Crime|Thriller
 6927,"Human Stain, The (2003)",Drama|Romance|Thriller
 6932,Shattered Glass (2003),Crime|Drama
 6934,"Matrix Revolutions, The (2003)",Action|Adventure|Sci-Fi|Thriller|IMAX
@@ -3596,6 +3607,7 @@ movieId,title,genres
 6974,"Freshman, The (1990)",Comedy|Crime
 6975,Funny Games (1997),Drama|Horror|Thriller
 6977,New Jack City (1991),Action|Crime|Drama
+6978,Slacker (1991),Comedy|Drama
 6979,WarGames (1983),Drama|Sci-Fi|Thriller
 6985,"Passion of Joan of Arc, The (Passion de Jeanne d'Arc, La) (1928)",Drama
 6986,Ben-Hur: A Tale of the Christ (1925),Adventure|Drama
@@ -3781,7 +3793,6 @@ movieId,title,genres
 7845,Tremors II: Aftershocks (1996),Comedy|Horror|Sci-Fi
 7846,Tremors 3: Back to Perfection (2001),Comedy|Horror|Sci-Fi
 7889,Pat Garrett and Billy the Kid (1973),Western
-7891,"Last Man on Earth, The (Ultimo uomo della Terra, L') (1964)",Drama|Horror|Sci-Fi
 7924,Stray Dog (Nora inu) (1949),Drama|Film-Noir|Thriller
 7925,"Hidden Fortress, The (Kakushi-toride no san-akunin) (1958)",Action|Adventure
 7926,High and Low (Tengoku to jigoku) (1963),Crime|Drama|Film-Noir|Thriller
@@ -3799,7 +3810,6 @@ movieId,title,genres
 8033,How to Steal a Million (1966),Comedy|Crime|Romance
 8039,Support Your Local Sheriff! (1969),Comedy|Western
 8042,Mean Streets (1973),Crime|Drama
-8044,I Am a Fugitive from a Chain Gang (1932),Crime|Drama|Film-Noir
 8094,Bad Day at Black Rock (1955),Drama|Thriller|Western
 8125,Sunrise: A Song of Two Humans (1927),Drama|Romance
 8128,Au revoir les enfants (1987),Drama
@@ -3851,7 +3861,6 @@ movieId,title,genres
 8529,"Terminal, The (2004)",Comedy|Drama|Romance
 8530,Dear Frankie (2004),Drama|Romance
 8531,White Chicks (2004),Action|Comedy|Crime
-8532,"Door in the Floor, The (2004)",Drama
 8533,"Notebook, The (2004)",Drama|Romance
 8542,"Day at the Races, A (1937)",Comedy|Musical
 8580,Into the Woods (1991),Adventure|Comedy|Fantasy|Musical
@@ -3898,7 +3907,6 @@ movieId,title,genres
 8838,Alice Doesn't Live Here Anymore (1974),Drama|Romance
 8860,Cellular (2004),Action|Crime|Drama|Mystery|Thriller
 8861,Resident Evil: Apocalypse (2004),Action|Horror|Sci-Fi|Thriller
-8864,Mr. 3000 (2004),Comedy|Drama
 8865,Sky Captain and the World of Tomorrow (2004),Action|Adventure|Sci-Fi
 8866,Wimbledon (2004),Comedy|Romance
 8870,"Forgotten, The (2004)",Drama|Mystery|Sci-Fi|Thriller
@@ -3947,13 +3955,11 @@ movieId,title,genres
 25771,"Andalusian Dog, An (Chien andalou, Un) (1929)",Fantasy
 25777,Monkey Business (1931),Comedy
 25788,Scarface (1932),Crime|Drama
-25805,"Atalante, L' (1934)",Comedy|Drama|Romance
 25827,Mr. Deeds Goes to Town (1936),Comedy|Romance
 25850,Holiday (1938),Comedy|Drama|Romance
 25856,Wuthering Heights (1939),Drama|Romance
 25923,Great Expectations (1946),Drama
 26084,"Music Man, The (1962)",Children|Comedy|Musical|Romance
-26111,Becket (1964),Drama
 26131,"Battle of Algiers, The (La battaglia di Algeri) (1966)",Drama|War
 26133,"Charlie Brown Christmas, A (1965)",Animation|Children|Comedy
 26150,Andrei Rublev (Andrey Rublyov) (1969),Drama|War
@@ -3963,9 +3969,7 @@ movieId,title,genres
 26285,Dark Star (1974),Comedy|Sci-Fi|Thriller
 26375,Silver Streak (1976),Action|Comedy|Crime
 26386,High Anxiety (1977),Comedy|Thriller
-26422,Hair (1979),Comedy|Drama|Musical
 26425,"In-Laws, The (1979)",Action|Comedy
-26462,Bad Boys (1983),Crime|Drama|Thriller
 26492,Twilight Zone: The Movie (1983),Fantasy|Horror|Sci-Fi|Thriller
 26528,Anne of Green Gables (1985),Children|Drama
 26554,"Quiet Earth, The (1985)",Drama|Mystery|Sci-Fi
@@ -3987,14 +3991,10 @@ movieId,title,genres
 27317,Audition (Ôdishon) (1999),Drama|Horror|Mystery|Romance|Thriller
 27397,Joint Security Area (Gongdong gyeongbi guyeok JSA) (2000),Crime|Drama|Mystery|Thriller|War
 27410,Conspiracy (2001),Drama|War
-27416,Jalla! Jalla! (2000),Comedy|Drama|Romance
-27434,Darkness (2002),Horror|Mystery
-27482,Cube 2: Hypercube (2002),Horror|Mystery|Sci-Fi
 27592,Sympathy for Mr. Vengeance (Boksuneun naui geot) (2002),Crime|Drama
 27611,Battlestar Galactica (2003),Drama|Sci-Fi|War
 27660,"Animatrix, The (2003)",Action|Animation|Drama|Sci-Fi
 27674,11:14 (2003),Comedy|Crime|Drama|Mystery|Thriller
-27700,Evil (Ondskan) (2003),Drama
 27706,Lemony Snicket's A Series of Unfortunate Events (2004),Adventure|Children|Comedy|Fantasy
 27721,"Very Long Engagement, A (Un long dimanche de fiançailles) (2004)",Drama|Mystery|Romance|War
 27727,Head-On (Gegen die Wand) (2004),Drama|Romance
@@ -4062,8 +4062,10 @@ movieId,title,genres
 32587,Sin City (2005),Action|Crime|Film-Noir|Mystery|Thriller
 32596,Sahara (2005),Action|Adventure|Comedy
 32598,Fever Pitch (2005),Comedy|Romance
+32892,Ivan's Childhood (a.k.a. My Name is Ivan) (Ivanovo detstvo) (1962),Drama|War
 33004,"Hitchhiker's Guide to the Galaxy, The (2005)",Adventure|Comedy|Sci-Fi
 33085,"Amityville Horror, The (2005)",Horror|Thriller
+33138,Palindromes (2004),Adventure|Comedy|Drama
 33154,Enron: The Smartest Guys in the Room (2005),Documentary
 33158,xXx: State of the Union (2005),Action|Crime|Thriller
 33162,Kingdom of Heaven (2005),Action|Drama|Romance|War
@@ -4186,6 +4188,7 @@ movieId,title,genres
 42418,"New World, The (2005)",Adventure|Drama|Romance
 42632,Lady Vengeance (Sympathy for Lady Vengeance) (Chinjeolhan geumjassi) (2005),Crime|Drama|Mystery|Thriller
 42718,District 13 (Banlieue 13) (2004),Action|Crime|Sci-Fi
+42721,BloodRayne (2005),Action|Fantasy
 42723,Hostel (2005),Horror
 42725,Grandma's Boy (2006),Comedy
 42728,Tristan & Isolde (2006),Drama|Romance
@@ -4497,7 +4500,6 @@ movieId,title,genres
 59141,Son of Rambow (2007),Children|Comedy|Drama
 59258,Baby Mama (2008),Comedy
 59315,Iron Man (2008),Action|Adventure|Sci-Fi
-59336,Redbelt (2008),Action|Drama
 59369,Taken (2008),Action|Crime|Drama|Thriller
 59387,"Fall, The (2006)",Adventure|Drama|Fantasy
 59392,Stargate: The Ark of Truth (2008),Action|Fantasy|Sci-Fi
@@ -4597,8 +4599,6 @@ movieId,title,genres
 65585,Bride Wars (2009),Comedy|Romance
 65642,"Timecrimes (Cronocrímenes, Los) (2007)",Sci-Fi|Thriller
 65682,Underworld: Rise of the Lycans (2009),Action|Fantasy|Horror|Thriller
-65802,Paul Blart: Mall Cop (2009),Action|Comedy|Crime
-65982,Outlander (2008),Action|Adventure|Sci-Fi
 66097,Coraline (2009),Animation|Fantasy|Thriller
 66171,Push (2009),Sci-Fi|Thriller
 66198,"International, The (2009)",Drama|Thriller
@@ -4616,9 +4616,7 @@ movieId,title,genres
 67295,Kung Fu Panda: Secrets of the Furious Five (2008),Action|Animation|Children|Comedy
 67408,Monsters vs. Aliens (2009),Animation|Sci-Fi|IMAX
 67665,Anvil! The Story of Anvil (2008),Documentary|Musical
-67695,Observe and Report (2009),Action|Comedy
 67734,Adventureland (2009),Comedy|Drama
-67788,Confessions of a Shopaholic (2009),Comedy|Romance
 67923,"Fast & Furious (Fast and the Furious 4, The) (2009)",Action|Crime|Drama|Thriller
 67997,In the Loop (2009),Comedy
 68073,"Boat That Rocked, The (a.k.a. Pirate Radio) (2009)",Comedy|Drama
@@ -4635,7 +4633,6 @@ movieId,title,genres
 68791,Terminator Salvation (2009),Action|Adventure|Sci-Fi|Thriller
 68793,Night at the Museum: Battle of the Smithsonian (2009),Action|Comedy|IMAX
 68848,"Brothers Bloom, The (2008)",Adventure|Comedy|Crime|Romance
-68941,"Last House on the Left, The (2009)",Drama|Horror|Thriller
 68952,Drag Me to Hell (2009),Comedy|Horror
 68954,Up (2009),Adventure|Animation|Children|Drama
 69122,"Hangover, The (2009)",Comedy|Crime
@@ -4658,7 +4655,6 @@ movieId,title,genres
 70293,Julie & Julia (2009),Comedy|Drama|Romance
 70336,G.I. Joe: The Rise of Cobra (2009),Action|Adventure|Sci-Fi|Thriller
 70599,"Time Traveler's Wife, The (2009)",Drama|Romance|Sci-Fi
-70728,Bronson (2009),Action|Comedy|Drama|Thriller
 71033,"Secret in Their Eyes, The (El secreto de sus ojos) (2009)",Crime|Drama|Mystery|Romance|Thriller
 71057,9 (2009),Adventure|Animation|Sci-Fi
 71108,"White Ribbon, The (Das weiße Band) (2009)",Drama|Mystery
@@ -4706,6 +4702,7 @@ movieId,title,genres
 73321,"Book of Eli, The (2010)",Action|Adventure|Drama
 73323,"Girl Who Kicked the Hornet's Nest, The (Luftslottet som sprängdes) (2009)",Action|Crime|Mystery
 73344,"Prophet, A (Un Prophète) (2009)",Crime|Drama
+73854,"Rudolph, the Red-Nosed Reindeer (1964)",Adventure|Animation|Children|Fantasy|Musical
 73881,3 Idiots (2009),Comedy|Drama|Romance
 74228,Triangle (2009),Drama|Horror|Mystery|Thriller
 74275,I Love You Phillip Morris (2009),Comedy|Drama|Romance
@@ -4718,7 +4715,6 @@ movieId,title,genres
 74530,Percy Jackson & the Olympians: The Lightning Thief (2010),Adventure|Fantasy
 74545,"Ghost Writer, The (2010)",Drama|Mystery|Thriller
 74685,"Crazies, The (2010)",Action|Drama|Horror|Sci-Fi|Thriller
-74688,Dear John (2010),Drama|Romance|War
 74789,Alice in Wonderland (2010),Adventure|Fantasy|IMAX
 74795,Green Zone (2010),Action|Drama|Thriller|War
 74916,Greenberg (2010),Comedy|Drama
@@ -4730,12 +4726,10 @@ movieId,title,genres
 76251,Kick-Ass (2010),Action|Comedy
 76293,Date Night (2010),Action|Comedy|Romance
 77307,Dogtooth (Kynodontas) (2009),Drama
-77421,Cyrus (2010),Comedy|Drama|Romance
 77455,Exit Through the Gift Shop (2010),Comedy|Documentary
 77561,Iron Man 2 (2010),Action|Adventure|Sci-Fi|Thriller|IMAX
 77658,Cosmos (1980),Documentary
 77800,Four Lions (2010),Comedy|Drama
-77846,12 Angry Men (1997),Crime|Drama
 77866,Robin Hood (2010),Action|Adventure|Drama|Romance|War
 78039,Blue Valentine (2010),Drama|Romance
 78088,Buried (2010),Mystery|Thriller
@@ -4757,6 +4751,7 @@ movieId,title,genres
 79185,Knight and Day (2010),Action|Comedy|Thriller
 79224,"Karate Kid, The (2010)",Action|Children|Drama
 79242,"Kids Are All Right, The (2010)",Comedy|Drama
+79274,Batman: Under the Red Hood (2010),Action|Animation
 79293,Salt (2010),Action|Thriller
 79357,Mr. Nobody (2009),Drama|Fantasy|Romance|Sci-Fi
 79428,Dinner for Schmucks (2010),Comedy
@@ -4783,6 +4778,7 @@ movieId,title,genres
 81591,Black Swan (2010),Drama|Thriller
 81782,Unstoppable (2010),Action|Drama|Thriller
 81788,"Next Three Days, The (2010)",Crime|Drama|Romance|Thriller
+81819,Biutiful (2010),Drama
 81834,Harry Potter and the Deathly Hallows: Part 1 (2010),Action|Adventure|Fantasy|IMAX
 81845,"King's Speech, The (2010)",Drama
 81847,Tangled (2010),Animation|Children|Comedy|Fantasy|Musical|Romance|IMAX
@@ -4792,6 +4788,7 @@ movieId,title,genres
 82202,"Tourist, The (2010)",Drama|Thriller
 82459,True Grit (2010),Western
 82461,Tron: Legacy (2010),Action|Adventure|Sci-Fi|IMAX
+82852,Little Fockers (2010),Comedy
 83132,"Secret World of Arrietty, The (Kari-gurashi no Arietti) (2010)",Animation|Children|Fantasy
 83134,Tucker & Dale vs Evil (2010),Comedy|Horror
 83349,"Green Hornet, The (2011)",Action|Comedy|Crime|Fantasy|Thriller|IMAX
@@ -4886,6 +4883,7 @@ movieId,title,genres
 92535,Louis C.K.: Live at the Beacon Theater (2011),Comedy
 93363,John Carter (2012),Action|Adventure|Sci-Fi|IMAX
 93510,21 Jump Street (2012),Action|Comedy|Crime
+93838,The Raid: Redemption (2011),Action|Crime
 93840,"Cabin in the Woods, The (2012)",Comedy|Horror|Sci-Fi|Thriller
 94018,Battleship (2012),Action|Sci-Fi|Thriller|IMAX
 94070,"Best Exotic Marigold Hotel, The (2011)",Comedy|Drama
@@ -4925,6 +4923,7 @@ movieId,title,genres
 99007,Warm Bodies (2013),Comedy|Horror|Romance
 99112,Jack Reacher (2012),Action|Crime|Thriller
 99114,Django Unchained (2012),Action|Drama|Western
+99145,"Impossible, The (Imposible, Lo) (2012)",Drama|Thriller
 99149,"Misérables, Les (2012)",Drama|Musical|Romance|IMAX
 100383,Side Effects (2013),Crime|Drama|Mystery|Thriller
 100714,Before Midnight (2013),Drama|Romance
@@ -4979,6 +4978,7 @@ movieId,title,genres
 111360,Lucy (2014),Action|Sci-Fi
 111362,X-Men: Days of Future Past (2014),Action|Adventure|Sci-Fi
 111364,Godzilla (2014),Action|Adventure|Sci-Fi|IMAX
+111443,Chef (2014),Comedy
 111659,Maleficent (2014),Action|Adventure|Children|IMAX
 111759,Edge of Tomorrow (2014),Action|Sci-Fi|IMAX
 111921,The Fault in Our Stars (2014),Drama|Romance

@@ -8,20 +8,8 @@ The project includes a Flask/React recommendation demo and a separate research e
 
 - Python with `venv` and `pip` (Python **3.9** was used in the known working environment)
 - Node.js and npm
-- PostgreSQL (Postgres.app, Homebrew, or platform installer)
 - A **TMDb v3 API key**, not the API Read Access Token
 - MovieLens 20M dataset for rebuilding the recommendation and evaluation artifacts
-
-## 2. PostgreSQL
-
-Start PostgreSQL using your installed distribution. For macOS Postgres.app, open Postgres.app and start the server; for Homebrew, use the service corresponding to your installed version.
-
-```bash
-pg_isready
-createdb movie_recommendation
-```
-
-If the database already exists, continue. If there is a connection or permission error, fix the local PostgreSQL configuration. The database name must match `DATABASE_URL`.
 
 ## 3. Backend environment
 
@@ -38,23 +26,15 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` instead.
 Create `backend/.env` (**never commit it**):
 
 ```dotenv
-DATABASE_URL=postgresql://localhost/movie_recommendation
+DATABASE_URL=sqlite:///netflix_clone.db
 TMDB_API_KEY=replace_with_your_tmdb_v3_api_key
 SECRET_KEY=replace_with_a_random_secret
 JWT_SECRET_KEY=replace_with_a_different_random_secret
 ```
 
-Adjust `DATABASE_URL` if your PostgreSQL instance needs credentials or a nondefault port. Generate separate secrets using:
-
+Initialize the DB:
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-If `backend/.env.example` exists, use its current variable names and defaults in preference to this illustrative template.
-
-Initialize the database if needed:
-
-```bash
+cd backend
 python init_db.py
 ```
 
@@ -80,7 +60,13 @@ Do not commit the downloaded dataset to Git.
 
 ## 5. Application model/data artifacts
 
-A fresh clone may not include these generated files used by the personalized recommendation demo:
+Run preprocessing:
+```bash
+cd backend
+python prepare_movielens20m.py
+```
+
+The following artifacts are required:
 
 ```text
 backend/ml_models/models/itemknn.pkl
@@ -90,17 +76,6 @@ backend/ml_models/data/processed/train.csv
 backend/ml_models/data/processed/test.csv
 backend/ml_models/data/processed/links.csv
 backend/ml_models/data/knowledge_graph/movie_kg.gpickle
-```
-
-The application preprocessing script is `backend/prepare_movielens20m.py`. Check the script for its exact inputs, outputs, and available options before running it. The team can either share compatible generated artifacts separately or rebuild them using a documented, verified workflow.
-
-From `backend/`, check whether the required artifacts exist:
-
-```bash
-ls -lh ml_models/models/itemknn.pkl
-ls -lh ml_models/data/processed/user_history.pkl
-ls -lh ml_models/data/processed/links.csv
-ls -lh ml_models/data/knowledge_graph/movie_kg.gpickle
 ```
 
 **Important:** The temporal evaluation checkpoint at `ml_models/models/temporal_evaluation/itemknn.pkl` is **not** the same file as the application checkpoint at `ml_models/models/itemknn.pkl`. Do not overwrite one with the other without checking the application's loading configuration.

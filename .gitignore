@@ -17,12 +17,14 @@ frontend/build/
 .DS_Store
 
 # Model files
+*.zip
 *.pkl
 *.gpickle
 
 # Large datasets
 data/raw/
 backend/ml_models/data/raw/
+**/*.csv
 
 # Generated evaluation data
 backend/ml_models/data/evaluation/
@@ -33,3 +35,6 @@ backend/ml_models/evaluation/
 
 # Trained model checkpoints
 backend/ml_models/models/
+
+# DB
+backend/instance
