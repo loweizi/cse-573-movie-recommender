@@ -11,7 +11,7 @@ The project includes a Flask/React recommendation demo and a separate research e
 - A **TMDb v3 API key**, not the API Read Access Token
 - MovieLens 20M dataset for rebuilding the recommendation and evaluation artifacts
 
-## 3. Backend environment
+## 2. Backend environment
 
 ```bash
 cd backend
@@ -40,7 +40,7 @@ python init_db.py
 
 All subsequent backend commands assume you are in `backend/` with the virtual environment active.
 
-## 4. Download MovieLens 20M
+## 3. Download MovieLens 20M
 
 Download **MovieLens 20M** from [GroupLens](https://grouplens.org/datasets/movielens/20m/) and extract it to the raw data location expected by the preprocessing scripts. The previously used layout was:
 
@@ -58,7 +58,7 @@ This `data/` directory is relative to the **repository root**, not `backend/`. B
 
 Do not commit the downloaded dataset to Git.
 
-## 5. Application model/data artifacts
+## 4. Dataset preparation
 
 Run preprocessing:
 ```bash
@@ -66,7 +66,7 @@ cd backend
 python prepare_movielens20m.py
 ```
 
-The following artifacts are required:
+The following artifacts are expected:
 
 ```text
 backend/ml_models/models/itemknn.pkl
@@ -78,9 +78,16 @@ backend/ml_models/data/processed/links.csv
 backend/ml_models/data/knowledge_graph/movie_kg.gpickle
 ```
 
+Run processing:
+```bash
+cd backend
+python prepare_test_train_eval.py
+```
+
+
 **Important:** The temporal evaluation checkpoint at `ml_models/models/temporal_evaluation/itemknn.pkl` is **not** the same file as the application checkpoint at `ml_models/models/itemknn.pkl`. Do not overwrite one with the other without checking the application's loading configuration.
 
-## 6. Run backend
+## 5. Run backend
 
 From `backend/` with `.venv` active:
 
@@ -90,7 +97,7 @@ python app.py
 
 The previously tested development server used <http://127.0.0.1:8000>. If your server uses another port, check `app.py` and update the frontend API settings accordingly.
 
-## 7. Frontend
+## 6. Run frontend
 
 In a second terminal, starting from the repository root:
 
@@ -109,62 +116,7 @@ REACT_APP_API_BASE_URL=http://127.0.0.1:8000/api
 REACT_APP_API_URL=http://127.0.0.1:8000
 ```
 
-## 8. Application smoke tests
-
-With the backend running:
-
-```bash
-curl -s 'http://127.0.0.1:8000/api/movielens/users' | python3 -m json.tool | head -35
-curl -s 'http://127.0.0.1:8000/api/movielens/users/71' | python3 -m json.tool | head -45
-curl -s 'http://127.0.0.1:8000/api/recommendations?demo_user_id=71&mode=hybrid&limit=5' | python3 -m json.tool
-```
-
-Verify that the recommendation response reports `fallback: false`, `history_source: "movielens"`, and nonempty recommendations with scores and movie metadata. Try switching users on the React `/demo` page. User `100` was absent from the previous 5,000-user training subset and may trigger fallback.
-
-## 9. Temporal research evaluation: prepare the data
-
-The research pipeline uses a **global temporal split**, not the older per-user chronological split. The preparation script is:
-
-```text
-backend/prepare_temporal_evaluation.py
-```
-
-It creates a separate evaluation dataset and a time-filtered knowledge graph. In the previously tested configuration, the two global cutoffs were:
-
-- Training cutoff: **2009-10-20 07:33:41 UTC**
-- Validation cutoff: **2012-03-31 00:49:08 UTC**
-
-The previously prepared dataset had **1,408,084 training interactions**, **166,910 validation interactions**, **2,912 test users**, and a **5,000-movie training catalog**. These figures are a reference for the tested configuration, not a guarantee for changed preprocessing settings.
-
-From `backend/`, first inspect the preparation script's CLI and input path:
-
-```bash
-python prepare_temporal_evaluation.py --help
-```
-
-If the script does not implement `--help`, open it and check the `__main__` block before running. With the expected raw data in place and paths verified, run:
-
-```bash
-python prepare_temporal_evaluation.py
-```
-
-Expected evaluation outputs include:
-
-```text
-backend/ml_models/data/temporal_evaluation/
-    train.csv
-    validation.csv
-    test.csv
-    movies.csv
-    split_metadata.json
-
-backend/ml_models/data/knowledge_graph/temporal_evaluation/
-    movie_kg.gpickle
-```
-
-The knowledge graph must be constructed from training-period information where timestamps are available. Verify the preprocessing and graph provenance when changing the pipeline; merely loading a graph does not establish that it is leakage-free.
-
-## 10. Train the temporal evaluation models
+## 7. ~~Train the temporal evaluation models~~ DEPRECIATED, TODO edit
 
 Train these models **after** preparing the temporal dataset. The resulting checkpoints are separate from the application/demo model files.
 
@@ -176,7 +128,7 @@ From `backend/`:
 python -c "import pandas as pd; from ml_models.itemknn import ItemKNN; from pathlib import Path; train=pd.read_csv('ml_models/data/temporal_evaluation/train.csv'); model=ItemKNN(k=20); model.fit(train); out=Path('ml_models/models/temporal_evaluation/itemknn.pkl'); out.parent.mkdir(parents=True,exist_ok=True); model.save(out); print('Saved:',out)"
 ```
 
-### SASRec
+### ~~SASRec~~ DEPRECIATED, TODO edit
 
 ```bash
 python sasrec_train_temporal.py \
@@ -195,7 +147,7 @@ ls -lh ml_models/models/temporal_evaluation/itemknn.pkl
 ls -lh ml_models/models/temporal_evaluation/sasrec.pt
 ```
 
-## 11. Evaluate the five recommenders
+## 8. ~~Evaluation~~ DEPRECIATED, TODO edit
 
 The active evaluator is:
 
@@ -249,7 +201,7 @@ cp ml_models/evaluation/temporal_results/details.csv ml_models/evaluation/tempor
 
 Use the `2912_users` suffix **only after actually running the 2,912-user evaluation**; otherwise label the files with the correct cohort size.
 
-### Interpreting results
+### ~~Interpreting results~~ DEPRECIATED, TODO edit
 
 A 10-user smoke test may produce zero hits for every model; it primarily checks that the pipeline executes. Use the larger cohort for meaningful comparisons. A graph-based reranker does **not** automatically improve ranking accuracy. Tune model hyperparameters and GraphRAG blending weights on the **validation split**, not the held-out test set, before reporting optimized final results.
 
@@ -286,7 +238,7 @@ ls -lh ml_models/models/temporal_evaluation/itemknn.pkl \
 python -c "from ml_models.config import KG_DIR; print('Temporal KG:', KG_DIR / 'temporal_evaluation/movie_kg.gpickle')"
 ```
 
-## 13. Exact train/validation/test methodology
+## 13. ~~Exact train/validation/test methodology~~ DEPRECIATED, TODO edit
 
 The **reported research benchmark** uses MovieLens 20M with a **global timestamp-based 80%/10%/10% temporal partition**, rather than a random interaction split or the older per-user 80/20 demo split. The preprocessing script computes timestamp quantiles from the full ratings dataset, then uses these boundaries:
 
@@ -368,16 +320,10 @@ The completed primary-hybrid run tested **2,912 paired users** at each cutoff wi
 
 The React evaluation dashboard reads the aggregate and significance CSVs through Flask endpoints. Make sure those CSVs are present on your machine; otherwise the dashboard cannot show your recorded results. **Model weights, per-user evaluation details, and summary/significance CSVs are different files** and serve different purposes.
 
-## 15. What belongs in Git
+## 15. ~~What belongs in Git~~ DEPRECIATED, TODO edit
 
 **Commit:** application and evaluation source code, dependency manifests, documentation, and small reviewed configuration files.
 
 **Usually exclude:** virtual environments, `.env` secrets, downloaded MovieLens files, generated CSV datasets, knowledge-graph binaries, trained `.pkl`/`.pt` checkpoints, and large per-user evaluation outputs. These are generated locally by default. Sharing pretrained artifacts outside Git is optional for teammates who want to reproduce an existing run without retraining.
 
 Ignoring a file in Git does not delete the local copy. For a fresh clone, the expected workflow is to download the raw dataset, regenerate the temporal data/graph, and train the models. Obtaining compatible pretrained artifacts separately is an optional shortcut.
-
-## 16. Windows/Linux notes and troubleshooting
-
-Use your platform's PostgreSQL installer/service and virtual environment activation commands. If dependencies fail on your Python version, report the version and error to the team rather than silently upgrading model libraries: serialized models can be version-sensitive.
-
-See [DEMO_TROUBLESHOOTING.md](DEMO_TROUBLESHOOTING.md) for additional diagnostics.

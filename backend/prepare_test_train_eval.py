@@ -8,7 +8,7 @@ from ml_models.config import KG_DIR
 ROOT = Path(__file__).resolve().parent
 RAW = ROOT.parent / "data" / "raw" / "ml-20m"
 DATA_OUT = ROOT / "ml_models" / "data" / "evaluation"
-KG_OUT = KG_DIR / "temporal_evaluation" / "movie_kg.gpickle"
+KG_OUT = KG_DIR / "evaluation" / "movie_kg.gpickle"
 
 if __name__ =="__main__":
 
