@@ -134,8 +134,6 @@ REACT_APP_API_BASE_URL=http://127.0.0.1:8000/api
 REACT_APP_API_URL=http://127.0.0.1:8000
 ```
 
-Do **not** re-add the previously problematic `proxy` entry to `frontend/package.json`.
-
 ## 8. Application smoke tests
 
 With the backend running:
@@ -282,9 +280,9 @@ A 10-user smoke test may produce zero hits for every model; it primarily checks 
 
 The older per-user split and evaluation scripts have been retained under `backend/experiments/legacy/` for reference. Do not compare their metrics directly with the global-temporal evaluation without clearly explaining the protocol differences.
 
-## 12. Model checkpoints: train locally by default (optional pretrained handoff)
+## 12. Model checkpoints: train locally by default
 
-**Default workflow: model checkpoints are generated locally by running the training/preparation scripts; they are intentionally not committed to Git.** A fresh clone is expected to contain the source code and instructions, **not** pretrained model files. You do **not** need to obtain someone else's weights to run the project if you follow Sections 4, 9, and 10.
+**Default workflow: model checkpoints are generated locally by running the training/preparation scripts; they are intentionally not committed to Git.** A fresh clone is expected to contain the source code and instructions, **not** pretrained model files.
 
 From a fresh clone, use this order:
 
@@ -312,12 +310,6 @@ ls -lh ml_models/models/temporal_evaluation/itemknn.pkl \
        ml_models/models/temporal_evaluation/sasrec.pt
 python -c "from ml_models.config import KG_DIR; print('Temporal KG:', KG_DIR / 'temporal_evaluation/movie_kg.gpickle')"
 ```
-
-**Optional: use the original pretrained checkpoints instead of retraining.** If a teammate needs to reproduce the *exact* reported run without retraining, the person who ran that experiment can share the matching `itemknn.pkl`, `sasrec.pt`, temporal KG, `split_metadata.json`, and relevant evaluation CSVs through a team-controlled shared folder. Place them at the same relative paths under `backend/`. This is an **optional convenience**, not a setup requirement. No pretrained download link is currently provided in this document.
-
-Retraining with the same data and settings should reproduce the methodology, but **may not produce bit-for-bit identical checkpoints or metrics**, particularly for SASRec due to randomness and hardware-dependent behavior. Use the saved split metadata and documented seeds/settings in Section 13 when comparing runs. Do not mix application/demo checkpoints with research checkpoints: they were prepared using different splits.
-
-**Application/demo artifacts are separate:** `ml_models/models/itemknn.pkl`, `ml_models/data/processed/user_history.pkl`, and the application knowledge graph are created by the application preprocessing workflow in Section 5; they are not interchangeable with the temporal research artifacts.
 
 ## 13. Exact train/validation/test methodology
 
@@ -350,7 +342,7 @@ python -m json.tool ml_models/data/temporal_evaluation/split_metadata.json
 
 ## 14. Four-mode personalized reranking, multi-K evaluation, and significance
 
-This is **separate from** `evaluate_recommenders_temporal.py` in Section 11. The preference ablation compares **baseline** (no preference reranking), **diversity** (genre/tag/decade reranking), **runtime** (movie-length preference reranking), and **both**. Director/actor diversity is **not part of the verified results** and should not be described as implemented unless its metadata integration and evaluation have actually been completed.
+This is **separate from** `evaluate_recommenders_temporal.py` in Section 11. The preference ablation compares **baseline** (no preference reranking), **diversity** (genre/tag/decade reranking), **runtime** (movie-length preference reranking), and **both**.
 
 From `backend/`, run a small smoke test:
 
@@ -399,7 +391,7 @@ ml_models/evaluation/temporal_results/preference_ablation_significance_multi_k.c
 
 The completed primary-hybrid run tested **2,912 paired users** at each cutoff with **10,000 paired bootstrap resamples** for unadjusted percentile 95% CIs, two-sided paired sign-flip permutation p-values, and Holm-adjusted p-values **within each model and K** (21 metric/effect comparisons per cutoff; 63 total for the one model). For the combined reranker, genre/tag/decade ILD and runtime compatibility improved significantly at all three K values after correction; Precision, Recall, and NDCG did **not** show significant changes. Non-significant accuracy changes do **not** establish equivalence.
 
-The React evaluation dashboard reads the aggregate and significance CSVs through Flask endpoints. Make sure those CSVs are present on a teammate's machine; otherwise the dashboard cannot show your recorded results. **Model weights, per-user evaluation details, and summary/significance CSVs are different files** and serve different purposes.
+The React evaluation dashboard reads the aggregate and significance CSVs through Flask endpoints. Make sure those CSVs are present on your machine; otherwise the dashboard cannot show your recorded results. **Model weights, per-user evaluation details, and summary/significance CSVs are different files** and serve different purposes.
 
 ## 15. What belongs in Git
 
