@@ -24,7 +24,12 @@ def rerank_personalized(
     if not movie_ids:
         return [], []
     runtimes = runtimes or {}
-    weights = attribute_weights or {"genre": 1 / 3, "tag": 1 / 3, "decade": 1 / 3}
+    # Preserve existing weighting when credits are unavailable. Only add a new
+    # attribute when the user profile has enough observed pairs to estimate it.
+    available = [a for a in ("genre", "tag", "decade", "director", "actor")
+                 if profile.get("diversity", {}).get(a) is not None]
+    weights = attribute_weights if attribute_weights is not None else (
+        {a: 1 / len(available) for a in available} if available else {})
     low, high = min(scores), max(scores)
     base = [(float(s) - low) / (high - low) if high > low else 0.5 for s in scores]
     remaining = list(range(len(movie_ids)))

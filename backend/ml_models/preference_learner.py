@@ -2,7 +2,7 @@
 import math
 from itertools import combinations
 
-ATTRIBUTES = {'genre': 'genres', 'tag': 'tags', 'decade': 'decades'}
+ATTRIBUTES = {'genre': 'genres', 'tag': 'tags', 'decade': 'decades', 'director': 'directors', 'actor': 'actors'}
 
 
 def similarity(left, right, attribute):
