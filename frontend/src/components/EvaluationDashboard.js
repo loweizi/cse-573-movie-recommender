@@ -104,17 +104,17 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
     {!evaluation?.available && <p className="text-neutral-300">{evaluation?.message || (loading ? 'Loading evaluation…' : 'No saved evaluation results yet. Run the temporal evaluator first.')}</p>}
     {evaluation?.available && <>
       <div className="flex flex-wrap gap-4 items-end mb-6">
-        <label className="flex-1 min-w-[240px] text-sm text-neutral-300">Recommendation model
+        <label className="flex-1 min-w-[240px] text-sm text-neutral-300">Recommendation Model
           <select className="block w-full mt-2 bg-neutral-900 border border-neutral-600 rounded-lg p-3 text-white" value={model} onChange={e => setRequestedModel(e.target.value)}>
             {models.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
-        <label className="text-sm text-neutral-300">Recommendation cutoff
+        <label className="text-sm text-neutral-300">Recommendation Cutoff
           <select aria-label="Recommendation cutoff K" className="block w-full mt-2 bg-neutral-900 border border-neutral-600 rounded-lg p-3 text-white" value={k} onChange={e => setRequestedK(Number(e.target.value))}>
             {availableKs.map(value => <option key={value} value={value}>K = {value}</option>)}
           </select>
         </label>
-        <div className="bg-neutral-900 border border-neutral-700 rounded-lg px-4 py-3 text-sm"><span className="text-neutral-400">Evaluated users</span><strong className="ml-3">{count?.toLocaleString() || 'N/A'}</strong></div>
+        <div className="bg-neutral-900 border border-neutral-700 rounded-lg px-4 py-3 text-sm"><span className="text-neutral-400">Evaluated Users</span><strong className="ml-3">{count?.toLocaleString() || 'N/A'}</strong></div>
       </div>
       <p className="text-xs text-neutral-400 mb-4">Showing results at K={k} for {model}. Available K values depend on which models have been evaluated.</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
@@ -124,7 +124,7 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
         <div className="bg-neutral-900 rounded-xl p-5 border border-neutral-700">
-          <h3 className="font-semibold text-lg mb-1">Compare all four modes</h3>
+          <h3 className="font-semibold text-lg mb-1">Compare All Four Modes</h3>
           <label className="block text-sm text-neutral-400 mb-5">Metric
             <select className="block w-full mt-2 bg-neutral-800 border border-neutral-600 rounded-lg p-2 text-white" value={metricKey} onChange={e => setMetricKey(e.target.value)}>
               {METRICS.map(m => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -134,20 +134,20 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
           <p className="text-sm text-neutral-400 mt-5">{metric.desc}</p>
         </div>
         <div className="bg-neutral-900 rounded-xl p-5 border border-neutral-700 space-y-4">
-          <h3 className="font-semibold text-lg">How to interpret these results</h3>
-          <div><p className="text-sky-300 font-medium">Diversity only</p><p className="text-sm text-neutral-300 mt-1">Genre ILD changes from {fmt(base?.genre_ild)} to {fmt(diversity?.genre_ild)}. This measures variety among recommended movies, not whether every user wants more variety.</p></div>
-          <div><p className="text-amber-300 font-medium">Runtime only</p><p className="text-sm text-neutral-300 mt-1">Runtime compatibility changes from {fmt(base?.runtime_compatibility)} to {fmt(runtime?.runtime_compatibility)}. This measures alignment with learned preferred movie length, not inference speed.</p></div>
-          <div><p className="text-emerald-300 font-medium">Both enabled</p><p className="text-sm text-neutral-300 mt-1">Genre ILD {change(genreGain)}, runtime fit {change(runtimeGain)}, and NDCG@{k} {change(ndcgGain)} relative to baseline for this model.</p></div>
+          <h3 className="font-semibold text-lg">How to interpret these results:</h3>
+          <div><p className="text-sky-300 font-medium">Diversity Only</p><p className="text-sm text-neutral-300 mt-1">Genre ILD changes from {fmt(base?.genre_ild)} to {fmt(diversity?.genre_ild)}. This measures variety among recommended movies, not whether every user wants more variety.</p></div>
+          <div><p className="text-amber-300 font-medium">Runtime Only</p><p className="text-sm text-neutral-300 mt-1">Runtime compatibility changes from {fmt(base?.runtime_compatibility)} to {fmt(runtime?.runtime_compatibility)}. This measures alignment with learned preferred movie length, not inference speed.</p></div>
+          <div><p className="text-emerald-300 font-medium">Both Enabled</p><p className="text-sm text-neutral-300 mt-1">Genre ILD {change(genreGain)}, runtime fit {change(runtimeGain)}, and NDCG@{k} {change(ndcgGain)} relative to baseline for this model.</p></div>
           <p className="text-xs text-neutral-400 border-t border-neutral-700 pt-3">About these results: Evaluated on 2,912 MovieLens users using a temporal train/test split, with approximately 99% movie-runtime coverage in the reported runs. Personalization improved recommendation diversity and runtime compatibility, while recommendation accuracy showed mixed results. These findings reflect offline evaluation rather than direct user feedback.</p>
         </div>
       </div>
       <div className="bg-neutral-900 rounded-xl p-5 border border-neutral-700 mb-6">
-        <h3 className="font-semibold text-lg mb-2">Statistical significance vs. baseline</h3>
+        <h3 className="font-semibold text-lg mb-2">Statistical Significance vs. Baseline</h3>
         <p className="text-sm text-neutral-400 mb-4">Paired user-level tests for {model} at K={k}. Differences are effect minus baseline. Holm-adjusted p-values control multiple testing within each model and K; 95% paired-bootstrap confidence intervals are unadjusted.</p>
         {sigRows.length ? <div className="overflow-x-auto">
           <table className="w-full text-sm text-left whitespace-nowrap">
             <thead className="text-neutral-300 border-b border-neutral-700"><tr>
-              {['Metric', 'Comparison', 'Paired users', 'Mean difference', '95% CI', 'Adjusted p', 'Result'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}
+              {['Metric', 'Comparison', 'Paired Users', 'Mean difference', '95% CI', 'Adjusted p', 'Result'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}
             </tr></thead>
             <tbody>{sigMetrics.flatMap(m => EFFECTS.filter(e => e.key !== 'baseline').map(e => {
               const r = sigFor(e.key, m.key);
@@ -167,7 +167,7 @@ export default function EvaluationDashboard({ evaluation, loading, error, onRefr
       </div>
       <div className="overflow-x-auto rounded-lg border border-neutral-700">
         <table className="w-full text-sm text-left whitespace-nowrap">
-          <thead className="bg-neutral-900 text-neutral-300"><tr>{['Effect',`Precision@${k}`,`Recall@${k}`,`NDCG@${k}`,'Genre ILD','Tag ILD','Decade ILD','Runtime fit','Coverage','Total ms'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}</tr></thead>
+          <thead className="bg-neutral-900 text-neutral-300"><tr>{['Effect',`Precision@${k}`,`Recall@${k}`,`NDCG@${k}`,'Genre ILD','Tag ILD','Decade ILD','Runtime Fit','Coverage','Total ms'].map(h => <th key={h} className="px-3 py-3">{h}</th>)}</tr></thead>
           <tbody>{EFFECTS.map(effect => {
             const r = rows.find(x => x.effect === effect.key);
             return <tr key={effect.key} className={`border-t border-neutral-700 ${effect.key === 'both' ? 'bg-emerald-900/20' : ''}`}>
