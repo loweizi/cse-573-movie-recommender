@@ -22,6 +22,8 @@ if __name__ == "__main__":
     ap.add_argument("--min-points", type=int, default=50)
     args = ap.parse_args()
 
+    DATA_OUT.mkdir(parents=True, exist_ok = True)
+
     if args.users < 1 or args.movies < 1 or args.min_points < 2:
         ap.error("users and movies must be positive; min-points must be >=2")
     for name in ("ratings.csv", "movies.csv", "tags.csv"):
