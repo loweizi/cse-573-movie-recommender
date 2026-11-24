@@ -178,6 +178,7 @@ const Demo = () => {
                 className="w-full bg-neutral-900 border border-neutral-600 rounded-lg p-3"
               >
                 <option value="itemknn">ItemKNN</option>
+                <option value="sasrec">SASRec</option>
                 <option value="graph">Graph</option>
                 <option value="hybrid">Hybrid</option>
               </select>

@@ -28,7 +28,7 @@ def get_recommendations():
         "both",
     ):
         return jsonify({"error": "Invalid preference effect"}), 400
-    if mode not in ("itemknn", "graph", "hybrid"):
+    if mode not in ("itemknn", "sasrec", "graph", "hybrid"):
         return jsonify({"error": "Invalid recommendation mode"}), 400
 
     watchlist_items = []
@@ -99,3 +99,60 @@ def get_preference_evaluation():
     except Exception:
         current_app.logger.exception("Unable to read preference evaluation results")
         return jsonify({"error": "Unable to read evaluation results"}), 500
+
+def read_evaluation_results(filename):
+    from pathlib import Path
+    import pandas as pd
+    import math
+
+    path = (
+        Path(__file__).resolve().parent
+        / "ml_models"
+        / "evaluation"
+        / "temporal_results"
+        / filename
+    )
+
+    if not path.is_file():
+        return jsonify({
+            "available": False,
+            "message": f"Missing evaluation file: {filename}",
+            "results": [],
+        }), 200
+
+    try:
+        frame = pd.read_csv(path)
+        records = frame.to_dict(orient="records")
+
+        for record in records:
+            for key, value in record.items():
+                if isinstance(value, float) and not math.isfinite(value):
+                    record[key] = None
+
+        return jsonify({
+            "available": True,
+            "results": records,
+        }), 200
+
+    except Exception:
+        current_app.logger.exception(
+            "Unable to read evaluation results"
+        )
+
+        return jsonify({
+            "error": "Unable to read evaluation results"
+        }), 500
+
+
+@recommendations_bp.route("/evaluation/multi-k", methods=["GET"])
+def get_multi_k_evaluation():
+    return read_evaluation_results(
+        "preference_ablation_summary_multi_k.csv"
+    )
+
+
+@recommendations_bp.route("/evaluation/significance", methods=["GET"])
+def get_preference_significance():
+    return read_evaluation_results(
+        "preference_ablation_significance_multi_k.csv"
+    )

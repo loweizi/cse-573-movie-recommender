@@ -12,6 +12,7 @@ from ml_models.diversity_reranker import rerank_personalized
 from ml_models.graphrag_reranker import GraphRAGReranker
 from ml_models.hybrid_recommender import HybridRecommender
 from ml_models.itemknn import ItemKNN
+from ml_models.sasrec_recommender import SASRecRecommender
 from ml_models.preference_learner import learn_preferences
 from tmdb_service import TMDBService
 
@@ -36,6 +37,7 @@ class RecommendationEngine:
         self.itemknn_model: ItemKNN | None = None
         self.hybrid_model: HybridRecommender | None = None
         self.graph_model: GraphRAGReranker | None = None
+        self.sasrec_model: SASRecRecommender | None = None
 
         self.user_history: dict[str, dict[int, list[int]]] = {}
         self.ml_to_tmdb: dict[int, int] = {}
@@ -238,7 +240,7 @@ class RecommendationEngine:
 
         limit = max(1, min(limit, 20))
         requested_mode = (mode or "hybrid").lower()
-        if requested_mode not in ("itemknn", "graph", "hybrid"):
+        if requested_mode not in ("itemknn", "sasrec", "graph", "hybrid"):
             raise RecommendationError(
                 f"Unsupported recommendation mode: {requested_mode}"
             )
@@ -282,6 +284,47 @@ class RecommendationEngine:
                     )
                 else:
                     fallback_reason = "unknown_user"
+
+            elif requested_mode == "sasrec":
+                checkpoint = self.assets_path / "models" / "sasrec.pt"
+
+                if not checkpoint.is_file():
+                    raise RecommendationDataMissing(
+                        f"SASRec checkpoint not found: {checkpoint}"
+                    )
+
+                with self._lock:
+                    if self.sasrec_model is None:
+                        logger.info("Loading SASRec model")
+                        self.sasrec_model = SASRecRecommender(checkpoint)
+
+                if effective_user_id is None:
+                    fallback_reason = "unknown_sasrec_user"
+
+                elif effective_user_id not in self.sasrec_model.histories:
+                    fallback_reason = "unknown_sasrec_user"
+
+                else:
+                    results = self.sasrec_model.recommend(
+                        effective_user_id,
+                        top_k=len(self.sasrec_model.idx_to_item),
+                        split="train",
+                    )
+
+                    seen = set(history)
+
+                    results = [
+                        result for result in results
+                        if int(result["movie_id"]) not in seen
+                    ][:candidate_limit]
+
+                    rec_ids = [
+                        int(result["movie_id"]) for result in results
+                    ]
+
+                    scores = [
+                        float(result["score"]) for result in results
+                    ]
 
             elif requested_mode == "hybrid":
                 if (

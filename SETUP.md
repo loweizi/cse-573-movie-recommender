@@ -281,17 +281,20 @@ python experiments/evaluate_preference_ablation.py \
   --runtimes ml_models/data/processed/movie_runtimes.csv
 ```
 
-Reproduce the **reported 2,912-user multi-K primary-hybrid ablation**:
+Reproduce the **2,912-user multi-K ablation across all five models**:
 
 ```bash
 python experiments/evaluate_preference_ablation.py \
   --users 2912 \
-  --models "ItemKNN + GraphRAG" \
   --ks 5 10 20 \
+  --pool 40 \
+  --alpha 0.7 \
   --runtimes ml_models/data/processed/movie_runtimes.csv
 ```
 
-To evaluate all five models at all three cutoffs, omit `--models`; this is a **different, larger run** and is not the same as the completed multi-K primary-hybrid run. The previously completed K=10 evaluation covered all five models.
+This evaluates ItemKNN, SASRec, GraphRAG, ItemKNN + GraphRAG,
+and SASRec + GraphRAG at K=5, 10, and 20 across all four
+reranking conditions.
 
 Multi-K outputs (the next run overwrites them):
 
@@ -302,10 +305,13 @@ ml_models/evaluation/temporal_results/preference_ablation_details_multi_k.csv
 
 The evaluator uses the **same held-out users and candidate pool** across four effects, reranks once up to max K, and evaluates its prefixes at K=5, 10, and 20. Metrics include Precision@K, Recall@K, NDCG@K, genre/tag/decade ILD, runtime compatibility/coverage, and offline latency. These results are **offline**, not user-study results.
 
-Run paired statistical significance tests **after** the full per-user multi-K details exist:
+Run paired statistical significance tests after the full
+per-user multi-K details exist:
 
 ```bash
 python experiments/test_preference_significance.py \
+  --input ml_models/evaluation/temporal_results/preference_ablation_details_multi_k.csv \
+  --output ml_models/evaluation/temporal_results/preference_ablation_significance_multi_k.csv \
   --resamples 10000 \
   --seed 573
 ```
@@ -316,9 +322,22 @@ Expected output:
 ml_models/evaluation/temporal_results/preference_ablation_significance_multi_k.csv
 ```
 
-The completed primary-hybrid run tested **2,912 paired users** at each cutoff with **10,000 paired bootstrap resamples** for unadjusted percentile 95% CIs, two-sided paired sign-flip permutation p-values, and Holm-adjusted p-values **within each model and K** (21 metric/effect comparisons per cutoff; 63 total for the one model). For the combined reranker, genre/tag/decade ILD and runtime compatibility improved significantly at all three K values after correction; Precision, Recall, and NDCG did **not** show significant changes. Non-significant accuracy changes do **not** establish equivalence.
+The full multi-K evaluation covers 2,912 paired users,
+five recommendation models, three cutoffs (K=5, 10, 20),
+and four reranking conditions.
 
-The React evaluation dashboard reads the aggregate and significance CSVs through Flask endpoints. Make sure those CSVs are present on your machine; otherwise the dashboard cannot show your recorded results. **Model weights, per-user evaluation details, and summary/significance CSVs are different files** and serve different purposes.
+Expected output sizes:
+- Summary CSV: 60 rows
+- Per-user details CSV: 174,720 rows
+- Statistical significance CSV: 315 comparisons
+
+Statistical significance testing uses 10,000 paired bootstrap
+resamples for unadjusted percentile 95% confidence intervals,
+two-sided paired sign-flip permutation tests, and Holm-adjusted
+p-values within each model and K (21 comparisons per model
+and cutoff).
+
+Non-significant accuracy changes do not establish equivalence.
 
 ## 15. ~~What belongs in Git~~ DEPRECIATED, TODO edit
 
