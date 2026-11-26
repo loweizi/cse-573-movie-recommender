@@ -344,9 +344,29 @@ class RecommendationEngine:
                         runtime_map[movie_id] = float(runtime)
                 except Exception:
                     logger.warning("Runtime lookup failed for movie %s", movie_id)
+
+            
+            # Add director and actor metadata from cached TMDb details.
+            from ml_models.movie_credits import extract_credits
+
+            enriched_features = dict(self.graph_model.movie_features)
+
+            for movie_id in set(training_history[-60:]) | set(rec_ids[:40]):
+                tmdb_id = self.ml_to_tmdb.get(int(movie_id))
+                if not tmdb_id:
+                    continue
+
+                cached = self.tmdb_cache.get(tmdb_id)
+                if cached and cached[1]:
+                    enriched_features[int(movie_id)] = {
+                        **enriched_features.get(int(movie_id), {}),
+                        **extract_credits(cached[1]),
+                    }
+
+
             learned_profile = learn_preferences(
                 training_history,
-                self.graph_model.movie_features,
+                enriched_features,
                 ratings=ratings,
                 runtimes=runtime_map,
             )
@@ -354,7 +374,7 @@ class RecommendationEngine:
                 rec_ids, scores = rerank_personalized(
                     rec_ids,
                     scores,
-                    self.graph_model.movie_features,
+                    enriched_features,
                     learned_profile,
                     runtimes=runtime_map,
                     limit=limit,
