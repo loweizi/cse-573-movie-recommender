@@ -22,24 +22,72 @@ Full-stack movie recommendation application built with **React**, **Flask**, **P
 
 **Important distinctions:** MovieLens `movieId` is not the same as a TMDb movie `id`. Demo ratings are historical training data; the new demo does **not** yet submit new ratings or retrain/rerank based on user feedback. The API accepting `hybrid` or `graph` does not by itself validate explanation fidelity or benchmark improvements.
 
-## Repository layout
+## Repository Organization
 
-```text
-backend/                         Flask application and Python requirements
-  app.py
-  recommendations.py             GET /api/recommendations
-  recommender_service.py         Model loading and inference
-  movielens_demo.py              Real MovieLens user/profile routes (new)
-  prepare_movielens20m.py        Data/model preparation script
-  ml_models/                     Model code and generated artifacts
-frontend/                        React application
-  src/pages/Demo.js              Real-user demonstration
-  src/api.js                     Axios API configuration
-data/                            Dataset-related files; large/raw data excluded
-src/                             Existing project/research source files
-```
+The repository is organized into three main categories: Data, Code,
+and Evaluations. The existing directory structure is maintained to
+preserve compatibility with the implementation and setup scripts.
 
-Some files listed above were added during the recent local development work; verify that they are included in the proposed Git commit.
+### 1. Data
+
+Contains the datasets, processed metadata, and knowledge graphs used
+for model training, recommendation generation, and evaluation.
+
+| Directory | Description |
+|---|---|
+| `data/` | Project data and supporting datasets |
+| `backend/ml_models/data/processed/` | Processed MovieLens data and supplementary movie metadata |
+| `backend/ml_models/data/temporal_evaluation/` | Temporal training, validation, and test datasets |
+| `backend/ml_models/data/knowledge_graph/` | Constructed movie knowledge graphs |
+
+### 2. Code
+
+Contains the implementation of the recommendation models, personalized
+reranking algorithms, backend services, frontend interface, and setup
+utilities.
+
+| Directory | Description |
+|---|---|
+| `backend/` | Backend API, recommendation services, and data processing |
+| `backend/ml_models/` | Recommendation algorithms, preference learning, and personalized reranking |
+| `backend/ml_models/models/` | Trained recommendation model artifacts |
+| `frontend/` | React-based user interface and evaluation dashboard |
+| `src/` | Supporting source code |
+| `scripts/` | Automated setup and utility scripts |
+
+### 3. Evaluations
+
+Contains the experimental scripts, evaluation metrics, statistical
+significance tests, and generated evaluation results.
+
+| Directory | Description |
+|---|---|
+| `backend/experiments/` | Experimental scripts, ablation studies, statistical tests, and supporting data preparation utilities |
+| `backend/ml_models/evaluation/` | Generated evaluation results |
+| `backend/ml_models/evaluation/temporal_results/` | Temporal evaluation, multi-K ablation, and statistical significance results |
+
+The evaluations compare ItemKNN, SASRec, GraphRAG, ItemKNN + GraphRAG,
+and SASRec + GraphRAG across multiple recommendation list lengths
+and personalization conditions.
+
+### Documentation and Configuration
+
+Additional documentation and configuration files are maintained at
+the root of the repository.
+
+| File | Description |
+|---|---|
+| `README.md` | Project overview and repository organization |
+| `SETUP.md` | Setup and experiment reproduction instructions |
+| `MODEL_SETUP.md` | Recommendation model setup instructions |
+| `START_HERE.md` | Getting started guide |
+| `DEMO_TROUBLESHOOTING.md` | Common demo issues and troubleshooting |
+| `.gitignore` | Git file exclusion rules |
+| `.vscode/` | Development environment configuration |
+
+Some datasets, trained model weights, and generated evaluation
+artifacts may need to be downloaded or generated locally.
+Refer to `SETUP.md` and `MODEL_SETUP.md` for detailed instructions.
 
 ## Quick run
 
@@ -78,4 +126,7 @@ The local model file `backend/ml_models/models/itemknn.pkl` is approximately **1
 
 ## Attribution
 
-MovieLens data: [GroupLens](https://grouplens.org/datasets/movielens/). Movie metadata: [TMDb](https://www.themoviedb.org/). This is a course project; no affiliation or endorsement is implied.
+MovieLens data: [GroupLens](https://grouplens.org/datasets/movielens/). 
+Movie metadata: [TMDb](https://www.themoviedb.org/). 
+
+This is a course project; no affiliation or endorsement is implied.
