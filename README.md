@@ -124,9 +124,73 @@ Recommendation responses include `fallback`, `fallback_reason`, `history_source`
 
 The local model file `backend/ml_models/models/itemknn.pkl` is approximately **100 MB**. Do **not** commit it blindly: GitHub rejects normal Git blobs larger than 100 MiB, and binary artifacts can make repository history unwieldy even below that limit. The full MovieLens dataset, credentials, `.venv`, and `node_modules` should also stay out of normal Git commits.
 
-## Attribution
+## Credits and Attribution
 
-MovieLens data: [GroupLens](https://grouplens.org/datasets/movielens/). 
-Movie metadata: [TMDb](https://www.themoviedb.org/). 
+### Original Project
 
-This is a course project; no affiliation or endorsement is implied.
+This project builds upon the GRAFTER-Rec movie recommendation
+system developed by Arya et al. (2025) as part of CSE 573 at
+Arizona State University.
+
+- Original repository:
+  [Movie Recommendation — GRAFTER-Rec](https://github.com/Sud-m/Movie_recommendation/tree/develop)
+- Original authors: R. Arya, S. Masti, and S. Bhatt.
+
+Portions of the original source code, recommendation pipeline,
+knowledge graph implementation, baseline recommendation models,
+and application infrastructure were retained, adapted, or
+extended for this project.
+
+We acknowledge the original authors for providing the foundation
+upon which our project was developed. Credit for inherited
+implementations remains with their respective original authors.
+
+### Current Project Contributions
+
+The Fall 2026 CSE 573 Group 7 team extended the original project
+through the following contributions:
+
+- Integration of SASRec as a sequential recommendation model.
+- Integration of SASRec + GraphRAG as an additional hybrid model.
+- Personalized, attribute-specific metadata-diversity reranking.
+- Personalized runtime preference modeling and runtime-aware
+  reranking.
+- Temporal evaluation and multi-cutoff ablation experiments.
+- Statistical significance testing and analysis.
+- Interactive recommendation demo and evaluation dashboard.
+- Repository organization, setup documentation, and system
+  integration.
+
+Project team members:
+
+- Albert Kim
+- Diya Hamada
+- Ivy Lo
+- Razan Daifullah H Alshehri
+- Wala Aljohani
+
+### Datasets and External Resources
+
+- [MovieLens 20M — GroupLens](https://grouplens.org/datasets/movielens/):
+  Historical movie ratings, movie metadata, and user-generated tags.
+- [The Movie Database (TMDb)](https://www.themoviedb.org/):
+  Supplementary movie metadata, runtime information, and posters.
+- [SASRec](https://github.com/kang205/SASRec):
+  Self-Attentive Sequential Recommendation, proposed by
+  Wang-Cheng Kang and Julian McAuley (2018).
+
+### AI Assistance Credit
+
+[ChatGPT](https://chatgpt.com/) by OpenAI was used as an
+AI-assisted development and documentation tool during this
+project. Its assistance included code generation, refinement,
+debugging, and technical documentation.
+
+### Disclaimer
+
+This repository was developed for educational and research
+purposes as part of CSE 573 at Arizona State University.
+All third-party code, datasets, models, and resources remain
+subject to their respective licenses and terms of use.
+No affiliation or endorsement by the referenced organizations
+is implied.
